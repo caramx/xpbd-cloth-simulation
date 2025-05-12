@@ -1,16 +1,13 @@
 [![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/hhQzWvz6)
 
 
-<<<<<<< HEAD
+
 # Cara Mannix CFGAA Assignment
+>s5625592
 
-## Ideas 
+## Cloth Simulation
 
-For my assignment i am going to chose one of the following.
-
-1. 
-
-=======
+### Research
 After researching cloth simulation, using findings of Matthias Müller as my base, I plan to design my code using extended positon based dynamics, substepping, and spatial hashing.
 
 I will also enforce a maximal velocity to prevent missing collisions 
