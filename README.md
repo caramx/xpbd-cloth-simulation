@@ -12,8 +12,11 @@ I will also enforce a maximal velocity to prevent missing collisions
 #### Key formula
 
 XPBD correction scalar s=-C / w+α
+
 w= inverse mass 
+
 α=dt^2 / compliance​
+
 The notes below show my research and undertsanding as well as algorithm ideas. 
 
 ![IMG_1812](https://github.com/user-attachments/assets/0ca57671-70b3-4c1c-afa9-c36b08407a69)
