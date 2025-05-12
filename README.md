@@ -17,7 +17,7 @@ w= inverse mass
 
 α=dt^2 / compliance​
 
-The notes below show my research and undertsanding as well as algorithm ideas. 
+The notes below show my research and understanding as well as algorithm ideas. 
 
 ![IMG_1812](https://github.com/user-attachments/assets/0ca57671-70b3-4c1c-afa9-c36b08407a69)
 ![IMG_1811](https://github.com/user-attachments/assets/3e5027ff-2396-4ddc-83fa-92efa0883907)
