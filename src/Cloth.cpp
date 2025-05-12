@@ -120,25 +120,21 @@ void Cloth::groundCollisions(float cloth_thickness, int p)
   }
 }
 
-void Cloth::solveConstraints(float dt)
-{
 
-}
 
 void Cloth::update(float _dt)
 {
   std::cout << "Updated" << std::endl;
 }
 
-// void Cloth::resetParticle()
-// {
+void Cloth::resetCloth()
+{
 //   const auto& vert = m_currPos[_i];  // Get the vertex data for the particle
 
 //   m_restPos[_i].set(vert.x, vert.y, vert.z); // Using the vertex position (x, y, z)
 //
 //   m_vel[_i] = ngl::Vec3(0.0f, -9.81f, 0.0f);
-//
-// }
+}
 
 void Cloth::render() const
 {
