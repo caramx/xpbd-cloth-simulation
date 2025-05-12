@@ -5,17 +5,18 @@
 #ifndef HASH_H
 #define HASH_H
 
-#endif //HASH_H
+
 #include <vector>
+
 class Hash
 {
 public:
-    Hash(float spacing, size_t num_Particles, const std::vector<ngl::Vec3>& m_currPos);
+    Hash(float spacing, size_t num_Particles);
     ngl::Vec3 makeHash(ngl::Vec3 coordsVec);
-    void buildHash();
+    void buildHash(const std::vector<ngl::Vec3>& m_currPos);
     int hashCoords(ngl::Vec3 coordsVec);
-    void query(int _id);
-    void queryAll();
+    void query(float maxDist, int _id, const std::vector<ngl::Vec3>& m_currPos);
+    std::vector<int> queryAll(float maxDist, const std::vector<ngl::Vec3>& m_currPos);
     void findRestLength();
 
 
@@ -31,8 +32,11 @@ private:
     std::vector<int> firstAdjId;
     std::vector<int> adjIds;
     size_t tableSize;
-    float maxDist;
+
+
 
 
 
 };
+
+#endif //HASH_H

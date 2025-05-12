@@ -3,12 +3,13 @@
 #include <cmath>
 
 
-Constraints::Constraints(size_t num_Particles, size_t _numX, size_t _numY, std::vector<ngl::Vec3> m_currPos )
-: num_Particles(num_Particles), _numX(_numX), _numY(_numY), m_currPos(m_currPos)
+Constraints::Constraints(size_t num_Particles, size_t _numX, size_t _numY)
+: num_Particles(num_Particles), _numX(_numX), _numY(_numY)
 {
     constrIds.resize(num_Particles * _constraintTypes*2);
     complianceArr.resize(num_Particles * _constraintTypes);
     offsets={0,0,0,1,0,0,1,0,0,0,1,1,0,1,1,0,0,0, 0,2,0,0,2,0};
+
 }
 
 
@@ -41,10 +42,10 @@ void Constraints::makeConstraintPairs()
         }
     }
     _constraintsCount = num/2;
-    calRestLengths();
+
 }
 
-int Constraints::calRestLengths()
+int Constraints::calRestLengths(std::vector<ngl::Vec3> m_currPos)
 {
     restLengths.resize(_constraintsCount);
     for(auto c=0; c<_constraintsCount; c++)
@@ -55,9 +56,10 @@ int Constraints::calRestLengths()
 
     }
 }
-void Constraints::solveConstraints(float _dt, std::vector<float> m_invMass)
+void Constraints::solveConstraints(float _dt, std::vector<float> m_invMass, std::vector<ngl::Vec3> m_currPos)
 {
     auto _dt2 = _dt * _dt;
+
     std::vector<ngl::Vec3> m_tempVec;
     for(auto i=0; i<_constraintTypes; i++)
     {
@@ -70,6 +72,7 @@ void Constraints::solveConstraints(float _dt, std::vector<float> m_invMass)
         {
             m_tempVec[0]= m_currPos[_id0]- m_currPos[_id1];
             auto mag = m_tempVec[0].length();
+
             if(mag!=0.0f) //skip particles in same pos
             {
                 m_tempVec[0].normalize();

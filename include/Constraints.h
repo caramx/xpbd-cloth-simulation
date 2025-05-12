@@ -6,16 +6,16 @@
 #ifndef CONSTRAINTS_H
 #define CONSTRAINTS_H
 
-#endif //CONSTRAINTS_H
+
 
 class Constraints
 
 {
 public:
-    Constraints(size_t num_Particles, size_t _numX, size_t _numY, std::vector<ngl::Vec3> m_currPos);
+    Constraints(size_t num_Particles, size_t _numX, size_t _numY);
     void makeConstraintPairs();
-    int calRestLengths();
-    void solveConstraints(float _dt, std::vector<float> m_invMass);
+    int calRestLengths( std::vector<ngl::Vec3> m_currPos );
+    void solveConstraints(float _dt, std::vector<float> m_invMass, std::vector<ngl::Vec3> m_currPos);
     std::vector<int>offsets;
 
 private:
@@ -28,5 +28,6 @@ private:
     size_t _numY;
     size_t num_Particles;
     std::vector<ngl::Vec3> m_tempVec;
-    std::vector<ngl::Vec3> m_currPos;
 };
+
+#endif //CONSTRAINTS_H

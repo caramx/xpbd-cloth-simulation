@@ -1,5 +1,5 @@
-#ifndef EMITTER_H_
-#define EMITTER_H_
+#ifndef CLOTH_H_
+#define ClOTH_H_
 #include <vector>
 #include <string_view>
 #include <ngl/Vec3.h>
@@ -9,6 +9,9 @@
 #include <ngl/MultiBufferVAO.h>
 #include <memory>
 #include <QObject>
+#include <Hash.h>
+#include <Constraints.h>
+
 class Cloth : public QObject
 {
   Q_OBJECT
@@ -30,17 +33,18 @@ public :
 
 
 private :
-    std::vector<ngl::Vec3> m_currPos;
-    std::vector<ngl::Vec3> m_prevPos;
-    std::vector<ngl::Vec3> m_restPos;
-    std::vector<ngl::Vec3> m_vel;
-    std::vector<ngl::Vec3> m_tempVec;
+    std::vector<ngl::Vec3> m_currPos, m_prevPos, m_restPos, m_vel, m_tempVec;
     std::vector<float> m_invMass;
     size_t num_Particles;
     std::vector<GLuint> triIds;
+    std::vector<int> firstAdjId;
+    std::vector<int> adjIds;
 
+    Constraints m_constraints;
+    Hash m_hash;
     //void resetParticle(size_t _i);
     std::unique_ptr<ngl::MultiBufferVAO> clothVAO;
+    auto cloth_thickness = 1.0f;
     GLuint ebo;
 
 

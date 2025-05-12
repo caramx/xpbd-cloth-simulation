@@ -13,8 +13,8 @@
 #include <algorithm>
 #include <Hash.h>
 
-Hash::Hash(float spacing, size_t num_Particles, const std::vector<ngl::Vec3>& m_currPos):
-h_spacing(spacing), h_numParticles(num_Particles), h_currPos(m_currPos)
+Hash::Hash(float spacing, size_t num_Particles):
+h_spacing(spacing), h_numParticles(num_Particles)
 {
     tableSize= 5 * h_numParticles;
     cellStart.resize(tableSize+1);
@@ -41,14 +41,14 @@ int Hash::hashCoords(ngl::Vec3 coordsVec)
     return std::abs(hashed) % tableSize;
 }
 
-void Hash::buildHash()
+void Hash::buildHash(const std::vector<ngl::Vec3>& m_currPos)
 {
     std::fill(cellStart.begin(), cellStart.end(), 0);
     std::fill(cellEntries.begin(), cellEntries.end(), 0);
 
     for (size_t _id = 0; _id < h_numParticles; ++_id)
     {
-        ngl::Vec3 hashVec = h_currPos[_id];
+        ngl::Vec3 hashVec = m_currPos[_id];
         auto h = makeHash(hashVec); //fl coord to discrete gid index -floored and divided by spaci g
         auto hashed= hashCoords(h); // grid coords mapped to index
         cellStart[hashed]++;
@@ -64,7 +64,7 @@ void Hash::buildHash()
 
     for (size_t _id = 0; _id < h_numParticles; ++_id)
     {
-        ngl::Vec3 coordsVec = h_currPos[_id];
+        ngl::Vec3 coordsVec = m_currPos[_id];
         auto h = makeHash(coordsVec);
         auto hashed= hashCoords(h);
         cellStart[hashed]--;
@@ -72,10 +72,10 @@ void Hash::buildHash()
     }
 }
 
-void Hash::query(int _id)
+void Hash::query(float maxDist, int _id, const std::vector<ngl::Vec3>& m_currPos)
 {
      //work out where this coming from
-    ngl::Vec3 posVec= h_currPos[_id];
+    ngl::Vec3 posVec= m_currPos[_id];
     ngl::Vec3 queryVec= makeHash(posVec);
 
     auto x0= queryVec.m_x - maxDist;
@@ -109,33 +109,34 @@ void Hash::query(int _id)
     }
 }
 
-void Hash::queryAll()
+std::vector<int> Hash::queryAll(float maxDist, const std::vector<ngl::Vec3>& m_currPos)
 {
 
-    auto _num= 0;
+    auto _adjCount= 0;
     float maxDist2 = maxDist * maxDist;
     for (size_t _id = 0; _id < h_numParticles; ++_id)
     {
         auto _id0 = _id;
-        firstAdjId[_id0] = _num;
-        query(_id0);
+        firstAdjId[_id0] = _adjCount;
+        query(maxDist, _id0, m_currPos );
         for(auto i=0; i < querySize; i++)
         {
             auto _id1 = queryIds[i];
-            if (_id1 >= _id0)
+            if (_id1 >= _id0) //make sure no duplicate pairs AB, BA
                 continue;
-            float dist2 = (h_currPos[_id0] - h_currPos[_id1]).lengthSquared();
+            float dist2 = (m_currPos[_id0] - m_currPos[_id1]).lengthSquared();
             if (dist2 > maxDist2)
                 continue;
-            if (_num >= adjIds.size())
+            if (_adjCount >= adjIds.size())
             {
-                adjIds.resize(_num*2);
+                adjIds.resize(_adjCount*2);
             }
-            adjIds[_num++] = _id1;
+            adjIds[_adjCount++] = _id1;
 
         }
     }
-    firstAdjId[h_numParticles] = _num;
+    firstAdjId[h_numParticles] = _adjCount;
+    return firstAdjId, adjIds;
 }
 
 

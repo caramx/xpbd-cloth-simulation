@@ -12,8 +12,11 @@
 #include <ngl/VAOFactory.h>
 #include <algorithm>
 #include <Hash.h>
+#include <Constraints.h>
 
-Cloth::Cloth(size_t _numX, size_t _numY, float zOffset, float spacing)
+Cloth::Cloth(size_t _numX, size_t _numY, float zOffset, float spacing):
+m_hash(spacing, num_Particles),
+m_constraints(num_Particles, _numX, _numY)
 
 {
   num_Particles=(_numX + 1) * (_numY + 1);
@@ -23,7 +26,7 @@ Cloth::Cloth(size_t _numX, size_t _numY, float zOffset, float spacing)
   m_vel.resize(num_Particles);
   m_invMass.resize(num_Particles);
   m_tempVec.resize(1);
-  //make particle grid
+  //make particle grid, make functiyon?
   for (auto _xi = 0; _xi <= _numX; ++_xi)
   {
     for (auto _yi = 0; _yi <= _numY; ++_yi)
@@ -36,10 +39,13 @@ Cloth::Cloth(size_t _numX, size_t _numY, float zOffset, float spacing)
   }
   m_prevPos= m_currPos;
   m_restPos=m_currPos;
-  Hash(spacing, num_Particles, m_currPos);
+
+  //cretae hash
+  m_constraints.makeConstraintPairs();
+  m_constraints.calRestLengths(m_currPos);
 
 
-//FIND TRINAGLE INDEXES
+//FIND TRINAGLE INDEXES, make a function??
   //triIds= array for my triangles indexes
   int row = _numY + 1;
   for(int i=0; i<_numX; ++i) {
@@ -59,6 +65,7 @@ Cloth::Cloth(size_t _numX, size_t _numY, float zOffset, float spacing)
     }
   }
 
+  //opengl connection
   clothVAO = ngl::vaoFactoryCast<ngl::MultiBufferVAO>(
   ngl::VAOFactory::createVAO(ngl::multiBufferVAO,GL_TRIANGLES));
   glGenBuffers(1, &ebo); // 1 means 1 buffer object
@@ -78,10 +85,18 @@ Cloth::Cloth(size_t _numX, size_t _numY, float zOffset, float spacing)
  void Cloth::simulate(float _dt, size_t _numSubsteps)
 {
   ngl::Vec3 const gravity(0.0f, -9.81f, 0.0f);
-  auto cloth_thickness = 1.0f;
   auto subDT =_dt / _numSubsteps;
   auto maxVel = 0.2 * cloth_thickness / subDT;  //bigger thickness bigger maxVel
 
+  //createspatialhash
+  m_hash.buildHash(m_currPos);
+  auto maxDist= maxVel * subDT;
+  //std::vector<int> firstAdjId;
+  firstAdjId, adjIds = m_hash.queryAll(maxDist, m_currPos);
+
+  //queryall calls query
+
+  //per substep & per p
   for (auto step = 0; step < _numSubsteps; ++step)
   {
     for (auto p = 0; p < num_Particles; ++p)
@@ -97,8 +112,17 @@ Cloth::Cloth(size_t _numX, size_t _numY, float zOffset, float spacing)
       }
       m_prevPos[p] = m_currPos[p];
       m_currPos[p] += m_vel[p] * subDT;
+      //for p in particles...
       groundCollisions(cloth_thickness,p);
     }
+    //otuisde as for c in numconstriants
+    //make and
+
+    m_constraints.solveConstraints(_dt, m_invMass, m_currPos);
+    solveCollisions();
+
+    //update velocities
+    //update mesh
   }
 }
 
@@ -120,6 +144,59 @@ void Cloth::groundCollisions(float cloth_thickness, int p)
   }
 }
 
+void Cloth::solveCollisions()
+{
+  auto thickness2= cloth_thickness * cloth_thickness;
+  for (auto p0 = 0; p0 < num_Particles; ++p0)
+  {
+    if (m_invMass[p0]>0)
+    {
+      auto first = firstAdjId[p0];
+      auto last = firstAdjId[p0+1];
+      for (auto i = first; i < last; ++i)
+      {
+        auto p1= adjIds[i];
+        if(m_invMass[p1]>0)
+        {
+          auto posDiff = m_currPos[p1] - m_prevPos[p1];
+          auto dist = posDiff.length();
+          auto dist2 = dist * dist;
+          if(dist2>thickness2 || dist2 != 0.0)
+          {
+            
+          }
+
+          //pos correction
+          auto scaleF= (minDist- dist)/dist;
+          m_currPos[p0] -= posDiff * scaleF * 0.5f;
+          m_currPos[p1] += posDiff * scaleF * 0.5f;
+
+          //vel corr
+          auto velDiffp0 = m_currPos[p0] - m_prevPos[p0];
+          auto velDiffp1 = m_currPos[p1] - m_prevPos[p1];
+
+          //avg vel
+          auto velAvg= (velDiffp0 + velDiffp1)* 0.5f;
+
+          //corr vel
+          auto corrVec0= velAvg - velDiffp0;
+          auto corrVec1= velAvg - velDiffp1;
+
+          //friction?
+
+          m_currPos[p0] += corrVec0;
+          m_currPos[p1] += corrVec1;
+
+
+
+
+        }
+      }
+    }
+
+
+  }
+}
 
 
 void Cloth::update(float _dt)
@@ -158,11 +235,3 @@ void Cloth::render() const
   //glDisable(GL_PROGRAM_POINT_SIZE);
   clothVAO->unbind();
 }
-
-
-// void Cloth::move(float _dx, float _dy, float _dz)
-// {
-//   m_pos.m_x +=_dx;
-//   m_pos.m_y +=_dy;
-//   m_pos.m_z +=_dz;
-// }
