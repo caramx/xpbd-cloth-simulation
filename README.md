@@ -17,6 +17,9 @@ w= inverse mass
 
 α=dt^2 / compliance​
 
+Positon Correction 
+I will perform this by scaling the correction direction vector by the overlap amount of its neighbour, and then move both particles half the amount in opposite directions. 
+
 The notes below show my research and understanding as well as algorithm ideas. 
 
 ![IMG_1812](https://github.com/user-attachments/assets/0ca57671-70b3-4c1c-afa9-c36b08407a69)
