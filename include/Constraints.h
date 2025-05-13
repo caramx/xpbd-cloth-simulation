@@ -14,7 +14,7 @@ public:
     Constraints(size_t num_Particles, size_t _numX, size_t _numY);
     void makeConstraintPairs();
     std::vector<float> calRestLengths( std::vector<ngl::Vec3> &m_currPos );
-    void solveConstraints( std::vector<float>restLengths, float _dt, std::vector<float> &m_invMass, std::vector<ngl::Vec3> &m_currPos);
+    void solveConstraints( std::vector<float>restLengths, float subDT, std::vector<float> &m_invMass, std::vector<ngl::Vec3> &m_currPos);
     std::vector<int>offsets;
 
 private:
@@ -29,4 +29,4 @@ private:
     //std::vector<ngl::Vec3> m_tempVec;
 };
 
-#endif //CONSTRAINTS_H
+#endif //CONSTRAINTS_Hstd::vector<float>

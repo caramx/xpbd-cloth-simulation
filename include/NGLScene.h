@@ -10,6 +10,7 @@
 #include <chrono>
 #include <QSet>
 #include <ngl/Text.h>
+#include <ngl/Transformation.h>
 //----------------------------------------------------------------------------------------------------------------------
 /// @file NGLScene.h
 /// @brief this class inherits from the Qt OpenGLWindow and allows us to use NGL to draw OpenGL
@@ -43,6 +44,8 @@ class NGLScene : public QOpenGLWindow
     //----------------------------------------------------------------------------------------------------------------------
     /// @brief this is called everytime we want to draw the scene
     //----------------------------------------------------------------------------------------------------------------------
+    void loadMatricesToShader();
+
     void paintGL() override;
     //----------------------------------------------------------------------------------------------------------------------
     /// @brief this is called everytime we resize the window
@@ -88,8 +91,19 @@ private:
     WinParams m_win;
     /// position for our model
     ngl::Vec3 m_modelPos;
+
+    //PBR
+    ngl::Vec4 m_lightPos;
+    ngl::Real m_lightAngle;
+    ngl::Mat4 m_mouseGlobalTX;
+    ngl::Transformation m_transform;
+
+
+    //cloth
     std::unique_ptr<Cloth>m_cloth;
     GLuint ebo;
+    float radius= 10;
+    ngl::Vec3 objPos{0.0f, 10.0f, 0.0f};
 
     bool m_animate = true;
     ngl::Mat4 m_view;

@@ -7,6 +7,7 @@
 
 
 #include <vector>
+#include <ngl/Vec3.h>
 
 class Hash
 {

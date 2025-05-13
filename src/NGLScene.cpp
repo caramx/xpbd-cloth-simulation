@@ -27,7 +27,7 @@ void NGLScene::resizeGL(int _w , int _h)
   m_project=ngl::perspective(45.0f, float(m_win.width)/float(m_win.height), 0.001f,200.0f);
 }
 
-
+constexpr auto shaderProgram = "PBR";
 void NGLScene::initializeGL()
 {
 
@@ -39,11 +39,45 @@ void NGLScene::initializeGL()
   glEnable(GL_DEPTH_TEST);
   // enable multisampling for smoother drawing
   glEnable(GL_MULTISAMPLE);
+
+  /////PBR
+  m_lightAngle = 0.0;
+  m_lightPos.set(sinf(m_lightAngle), 2, cosf(m_lightAngle));
+  constexpr auto vertexShader = "PBRVertex";
+  constexpr auto fragShader = "PBRFragment";
+  ngl::ShaderLib::createShaderProgram(shaderProgram);
+  ngl::ShaderLib::attachShader(vertexShader, ngl::ShaderType::VERTEX);
+  ngl::ShaderLib::attachShader(fragShader, ngl::ShaderType::FRAGMENT);
+  // attach the source
+  ngl::ShaderLib::loadShaderSource(vertexShader, "shaders/PBRVertex.glsl");
+  ngl::ShaderLib::loadShaderSource(fragShader, "shaders/PBRFragment.glsl");
+  // compile the shaders
+  ngl::ShaderLib::compileShader(vertexShader);
+  ngl::ShaderLib::compileShader(fragShader);
+  // add them to the program
+  ngl::ShaderLib::attachShaderToProgram(shaderProgram, vertexShader);
+  ngl::ShaderLib::attachShaderToProgram(shaderProgram, fragShader);
+  // now we have associated that data we can link the shader
+  ngl::ShaderLib::linkProgramObject(shaderProgram);
+  // and make it active ready to load values
+  ngl::ShaderLib::use(shaderProgram);
+  m_view = ngl::lookAt({0,40,150},{0,0,0},{0,1,0});
+  ngl::ShaderLib::setUniform("camPos",0.0f, 40.0f, 150.0f);
+  m_lightPos.set(0.0, 2.0f, 2.0f, 1.0f);
+  // setup the default shader material and light porerties
+  // these are "uniform" so will retain their values
+  ngl::ShaderLib::setUniform("lightPosition", m_lightPos.toVec3());
+  ngl::ShaderLib::setUniform("lightColor", 400.0f, 400.0f, 400.0f);
+  ngl::ShaderLib::setUniform("exposure", 5.2f);
+
+
   ngl::VAOPrimitives::createLineGrid("floor",100,100,50);
-  m_cloth =std::make_unique<Cloth>(40, 60, 1.0f, 1.0f);
-  ngl::ShaderLib::loadShader("ParticleShader","shaders/ParticleVertex.glsl","shaders/ParticleFragment.glsl");
-  ngl::ShaderLib::use("ParticleShader");
-  m_view = ngl::lookAt({0,40,150},{0,0,0},{0,1,0}); //sets viewmatrix to look at screen
+  ngl::VAOPrimitives::createSphere("sphere", radius , 40);
+  m_cloth =std::make_unique<Cloth>(100, 100, 30.0f, 0.5f);
+
+
+
+  //from , to, up -sets viewmatrix to look at screen
   m_previousTime=std::chrono::steady_clock::now(); //stores current time- used to cal time dlera berween frames
 
   m_text = std::make_unique<ngl::Text>("fonts/DejaVuSansMono.ttf",16);
@@ -52,32 +86,69 @@ void NGLScene::initializeGL()
   startTimer(10); //sets Qtimer that trigger timerevent() every 10 millisecs
 }
 
+void NGLScene::loadMatricesToShader()
+{
+  struct transform
+  {
+    ngl::Mat4 MVP;
+    ngl::Mat4 normalMatrix;
+    ngl::Mat4 M;
+  };
+
+  transform t;
+  t.M = m_view * m_mouseGlobalTX * m_transform.getMatrix();
+
+  t.MVP = m_project * t.M;
+  t.normalMatrix = t.M;
+  t.normalMatrix.inverse().transpose();
+  ngl::ShaderLib::setUniformBuffer("TransformUBO", sizeof(transform), &t.MVP.m_00);
+
+  ngl::ShaderLib::setUniform("lightPosition", (m_mouseGlobalTX * m_lightPos).toVec3());
+}
 
 void NGLScene::paintGL()
 {
-  // clear the screen and depth buffer
+  m_transform.reset();
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-  glViewport(0,0,m_win.width,m_win.height);
+  glViewport(0, 0, m_win.width, m_win.height);
   auto rotX = ngl::Mat4::rotateX(m_win.spinXFace);
   auto rotY = ngl::Mat4::rotateY(m_win.spinYFace);
-  auto mouseRotation = rotX * rotY;
-  mouseRotation.m_m[3][0]=m_modelPos.m_x;
-  mouseRotation.m_m[3][1]=m_modelPos.m_y;
-  mouseRotation.m_m[3][2]=m_modelPos.m_z;
 
-  ngl::ShaderLib::use("ParticleShader");
-  ngl::ShaderLib::setUniform("MVP",m_project*m_view*mouseRotation);   //MVP= model view matrix - M-project= projection matrix , m_view = view matrix(camera pos/target
+  m_mouseGlobalTX = rotY * rotX;
+  m_mouseGlobalTX.m_m[3][0] = m_modelPos.m_x;
+  m_mouseGlobalTX.m_m[3][1] = m_modelPos.m_y;
+  m_mouseGlobalTX.m_m[3][2] = m_modelPos.m_z;
+
+  ngl::ShaderLib::use(shaderProgram);
+
+  // Draw cloth
+  ngl::ShaderLib::setUniform("albedo", 0.0f, 1.0f, 0.0f);
+   // Cloth is at origin relative to m_mouseGlobalTX
+  loadMatricesToShader();
   m_cloth->render();
-   ngl::ShaderLib::use(ngl::nglColourShader);
-  ngl::ShaderLib::setUniform("MVP",m_project*m_view*mouseRotation);
-  ngl::ShaderLib::setUniform("Colour",1.0f,1.0f,1.0f,1.0f);
+
+  // Draw floor
+
+  ngl::Transformation floorTransform;
+  m_transform = floorTransform;
+  ngl::ShaderLib::setUniform("albedo", 0.0f, 0.0f, 0.0f);
+  loadMatricesToShader();
   ngl::VAOPrimitives::draw("floor");
 
+   // Draw sphere
+  ngl::Transformation sphereTransform;
+  sphereTransform.setPosition(objPos[0],objPos[1],objPos[2]);
+  m_transform = sphereTransform;
+  ngl::ShaderLib::setUniform("albedo", 1.0f, 0.0f, 0.0f);
+  ngl::ShaderLib::setUniform("metallic", 1.0f);
+  ngl::ShaderLib::setUniform("roughness", 0.38f);
+  ngl::ShaderLib::setUniform("ao", 0.2f);
+  loadMatricesToShader();
+  ngl::VAOPrimitives::draw("sphere");
 
-
+  // Draw text
   ngl::ShaderLib::use(ngl::nglTextShader);
-  m_text->renderText(10,700,"Cloth Simulation");
-
+  m_text->renderText(10, 700, "Cloth Simulation");
 
 }
 
@@ -142,8 +213,6 @@ void NGLScene::timerEvent(QTimerEvent *_event)
     process_keys();
   }
   size_t numSubSteps = 10; // Set number of substeps for simulation
-  m_cloth->simulate(delta.count(), numSubSteps);
-
-  //m_cloth->update(delta.count());
+  m_cloth->simulate(delta.count(), numSubSteps,objPos, radius );
   update();
 }

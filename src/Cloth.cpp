@@ -13,8 +13,12 @@
 #include <algorithm>
 #include <Hash.h>
 #include <Constraints.h>
+#include <cstdlib>
+#include <ctime>
 
-Cloth::Cloth(size_t _numX, size_t _numY, float zOffset, float spacing):
+
+
+Cloth::Cloth(size_t _numX, size_t _numY, float yOffset, float spacing):
 num_Particles((_numX + 1) * (_numY + 1)),
 m_hash(spacing, num_Particles),
 m_constraints(num_Particles, _numX, _numY)
@@ -31,11 +35,24 @@ m_constraints(num_Particles, _numX, _numY)
     for (auto _yi = 0; _yi <= _numY; ++_yi)
     {
       auto _id = _xi * (_numY + 1) + _yi;
-      m_currPos[_id].set((-static_cast<float>(_numX) * 0.5f + _xi) * spacing, (static_cast<float>(_numY) * 0.2f + _yi) * spacing,  static_cast<float>(zOffset));
+      m_currPos[_id].set((-static_cast<float>(_numX) * 0.5f + _xi) * spacing, static_cast<float>(yOffset), (-static_cast<float>(_numY) * 0.5f + _yi) * spacing);
       m_vel[_id].set(0.0f, 0.0f, 0.0f);
       m_invMass[_id] = 1.0f;
     }
   }
+  auto jitter = 0.001* spacing;
+
+  for (auto &pos : m_currPos) //use this templatye
+  {
+
+     float randX = static_cast<float>(std::rand()) / RAND_MAX; // 0 to 1
+     float randY = static_cast<float>(std::rand()) / RAND_MAX;
+     float randZ = static_cast<float>(std::rand()) / RAND_MAX;
+
+     ngl::Vec3 jitterVec = jitter * ngl::Vec3(randX, randY, randZ);
+     pos += jitterVec;
+  }
+
   m_prevPos= m_currPos;
   m_restPos=m_currPos;
 
@@ -81,7 +98,7 @@ m_constraints(num_Particles, _numX, _numY)
   clothVAO->unbind();
 
 }
- void Cloth::simulate(float _dt, size_t _numSubsteps)
+ void Cloth::simulate(float _dt, size_t _numSubsteps, ngl::Vec3 & objPos, float &radius )
 {
   ngl::Vec3 const gravity(0.0f, -9.81f, 0.0f);
   auto subDT =_dt / _numSubsteps;
@@ -114,8 +131,9 @@ m_constraints(num_Particles, _numX, _numY)
     //otuisde as for c in numconstriants
     //make and
 
-    m_constraints.solveConstraints(restLengths, _dt, m_invMass, m_currPos);
+    m_constraints.solveConstraints(restLengths, subDT, m_invMass, m_currPos);
     solveCollisions();
+    objectCollisions(objPos, radius);
 
     //update velocities
     for(auto p= 0; p < num_Particles; ++p)
@@ -139,9 +157,9 @@ void Cloth::groundCollisions(float cloth_thickness, int p)
   {
     if (p_y < ground_level)
     {
-      auto damping = 1.0f; //reduce bounce
+      auto damping = 0.8f; //reduce bounce
       auto posDiff= m_currPos[p]-m_prevPos[p];
-      m_currPos[p] = m_prevPos[p] + posDiff * (1.0f - damping);
+      m_currPos[p] = m_prevPos[p] + (posDiff * - damping);
       m_currPos[p].m_y=ground_level; //clamp y pos to groun level
     }
   }
@@ -163,12 +181,12 @@ void Cloth::solveCollisions()
         auto p1= adjIds[i];
         if(m_invMass[p1]>0)
         {
-          auto posDiff = m_currPos[p1] - m_prevPos[p1];
+          auto posDiff = m_currPos[p1] - m_currPos[p0];
           auto dist = posDiff.length();
           auto dist2 = dist * dist;
           if(dist2>thickness2 || dist2 != 0.0)
           {
-            auto restDiff= m_restPos[0]- m_restPos[1];
+            auto restDiff= m_restPos[p0]- m_restPos[p1];
             auto restDist= restDiff.length();
             auto restDist2= restDist* restDist;
             if (restDist2<thickness2)
@@ -197,10 +215,6 @@ void Cloth::solveCollisions()
           auto friction= 1.0f;
           m_currPos[p0] += corrVec0 * friction;
           m_currPos[p1] += corrVec1 * friction;
-
-
-
-
         }
       }
     }
@@ -209,10 +223,27 @@ void Cloth::solveCollisions()
   }
 }
 
-
-void Cloth::update(float _dt)
+void Cloth::objectCollisions(ngl::Vec3 & objPos, float &radius)
 {
-  std::cout << "Updated" << std::endl;
+
+  for (size_t i = 0; i < num_Particles; ++i)
+  {
+    if (m_invMass[i] > 0.0f)
+    {
+      auto dir = m_currPos[i] - objPos;
+      auto dist = dir.length();
+      if (dist < radius + cloth_thickness)
+      {
+        dir.normalize();
+        auto penetration = radius + (cloth_thickness) - dist;
+        m_currPos[i] += dir * penetration;
+
+        // dampen velocity
+        auto vel = m_currPos[i] - m_prevPos[i];
+        m_prevPos[i] = m_currPos[i] - vel * 0.5f;
+      }
+    }
+  }
 }
 
 void Cloth::resetCloth()

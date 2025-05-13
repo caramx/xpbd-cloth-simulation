@@ -19,12 +19,13 @@ class Cloth : public QObject
 public :
 
     // Change the constructor signature:
-    Cloth(size_t _numX, size_t _numY, float zOffset, float spacing);
+    Cloth(size_t _numX, size_t _numY, float yOffset, float spacing);
     void update(float _dt);
     void render() const;
     void groundCollisions(float cloth_thickness, int p);
+    void objectCollisions(ngl::Vec3 & objPos, float &radius);
     void solveCollisions ();
-    void simulate(float _dt, size_t _numSubsteps);
+    void simulate(float _dt, size_t _numSubsteps, ngl::Vec3 & objPos, float &radius);
     void resetCloth();
 
     //void move(float _dx, float _dy, float _dz);

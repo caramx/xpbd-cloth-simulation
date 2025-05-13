@@ -42,7 +42,9 @@ add_executable(${TargetName}
         include/Hash.h
         src/Hash.cpp
         include/Constraints.h
-        src/Constraints.cpp)
+        src/Constraints.cpp
+        include/ProcObj.h
+        src/ProcObj.cpp)
 
 # Add NGL include path
 include_directories(include $ENV{HOME}/NGL/include)

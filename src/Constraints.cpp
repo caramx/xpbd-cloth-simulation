@@ -4,11 +4,12 @@
 
 
 Constraints::Constraints(size_t num_Particles, size_t _numX, size_t _numY)
-: num_Particles(num_Particles), _numX(_numX), _numY(_numY)
+: num_Particles(num_Particles), _numX(_numX+1), _numY(_numY+1)
 {
     constrIds.resize(num_Particles * _constraintTypes*2);
     complianceArr.resize(num_Particles * _constraintTypes);
-    offsets={0,0,0,1,0,0,1,0,0,0,1,1,0,1,1,0,0,0, 0,2,0,0,2,0};
+    offsets={0,0,0,1,  0,0,1,0,  0,0,1,1,  0,1,1,0,  0,0,0,2,  0,0,2,0};
+    // or {0,0,0,1,0,0,1,0,0,0,1,1,0,1,1,0,0,0, 0,2,0,0,2,0};
 
 
 }
@@ -21,12 +22,12 @@ void Constraints::makeConstraintPairs()
     float  stretchC = 0.0f;
     double shearC   = 0.0001;
 
-    complianceArr={stretchC,stretchC, shearC, shearC, bendC, bendC};
+    std::vector<double> typeCompliances={stretchC,stretchC, shearC, shearC, bendC, bendC};
     for(auto c=0; c< _constraintTypes; c++)
     {
-        for(auto i=0; i<_numX; i++)
+        for(auto i=0; i<(_numX-1); i++)
         {
-            for(auto j=0; j<_numY; j++)
+            for(auto j=0; j<(_numY-1); j++)
             {
                 auto offsetI= 4* c;
                 auto i0 = i + offsets[offsetI];
@@ -37,7 +38,8 @@ void Constraints::makeConstraintPairs()
                 {
                     constrIds[num++]= i0 * _numY + j0;
                     constrIds[num++]= i1 * _numY + j1;
-                    complianceArr[num/2]= complianceArr[c];
+                    //chnage??
+                    complianceArr[num/2-1]= typeCompliances[c];
                 }
             }
         }
@@ -57,9 +59,9 @@ std::vector<float> Constraints::calRestLengths(std::vector<ngl::Vec3> &m_currPos
     }
     return restLengths;
 }
-void Constraints::solveConstraints( std::vector<float>restLengths, float _dt, std::vector<float> &m_invMass, std::vector<ngl::Vec3> &m_currPos)
+void Constraints::solveConstraints( std::vector<float>restLengths, float subDT, std::vector<float> &m_invMass, std::vector<ngl::Vec3> &m_currPos)
 {
-    auto _dt2 = _dt * _dt;
+    auto subDT2 =  subDT *  subDT;
 
     //std::vector<ngl::Vec3> m_tempVec;
     for(auto i=0; i<_constraintsCount; i++)
@@ -78,7 +80,7 @@ void Constraints::solveConstraints( std::vector<float>restLengths, float _dt, st
             {
                 posDiff.normalize();
                 auto C = mag - restLengths[i];
-                auto alpha = complianceArr[i] / _dt2;
+                auto alpha = complianceArr[i] / subDT2;
                 auto correctionS = -C/(alpha + _w);
                 m_currPos[_id0]+= posDiff * (correctionS * _w0);
                 m_currPos[_id1]+= posDiff * (-correctionS * _w1);
