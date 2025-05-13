@@ -16,8 +16,8 @@ public:
     void buildHash(const std::vector<ngl::Vec3>& m_currPos);
     int hashCoords(ngl::Vec3 coordsVec);
     void query(float maxDist, int _id, const std::vector<ngl::Vec3>& m_currPos);
-    std::vector<int> queryAll(float maxDist, const std::vector<ngl::Vec3>& m_currPos);
-    void findRestLength();
+    std::pair<std::vector<int>, std::vector<int>> queryAll(float maxDist, const std::vector<ngl::Vec3>& m_currPos);
+
 
 
 

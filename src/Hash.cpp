@@ -109,7 +109,7 @@ void Hash::query(float maxDist, int _id, const std::vector<ngl::Vec3>& m_currPos
     }
 }
 
-std::vector<int> Hash::queryAll(float maxDist, const std::vector<ngl::Vec3>& m_currPos)
+std::pair<std::vector<int>, std::vector<int>> Hash::queryAll(float maxDist, const std::vector<ngl::Vec3>& m_currPos)
 {
 
     auto _adjCount= 0;
@@ -136,7 +136,7 @@ std::vector<int> Hash::queryAll(float maxDist, const std::vector<ngl::Vec3>& m_c
         }
     }
     firstAdjId[h_numParticles] = _adjCount;
-    return firstAdjId, adjIds;
+    return {firstAdjId, adjIds};
 }
 
 

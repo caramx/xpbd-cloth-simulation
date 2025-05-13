@@ -10,15 +10,16 @@ Constraints::Constraints(size_t num_Particles, size_t _numX, size_t _numY)
     complianceArr.resize(num_Particles * _constraintTypes);
     offsets={0,0,0,1,0,0,1,0,0,0,1,1,0,1,1,0,0,0, 0,2,0,0,2,0};
 
+
 }
 
 
 void Constraints::makeConstraintPairs()
 {
-    auto num=0;
-    auto bendC=1.0;
-    auto stretchC=0.0;
-    auto shearC=0.0001;
+    int    num      = 0;
+    float  bendC    = 1.0f;
+    float  stretchC = 0.0f;
+    double shearC   = 0.0001;
 
     complianceArr={stretchC,stretchC, shearC, shearC, bendC, bendC};
     for(auto c=0; c< _constraintTypes; c++)
@@ -41,11 +42,11 @@ void Constraints::makeConstraintPairs()
             }
         }
     }
-    _constraintsCount = num/2;
+    _constraintsCount = num/2; // return this?
 
 }
 
-int Constraints::calRestLengths(std::vector<ngl::Vec3> m_currPos)
+std::vector<float> Constraints::calRestLengths(std::vector<ngl::Vec3> &m_currPos)
 {
     restLengths.resize(_constraintsCount);
     for(auto c=0; c<_constraintsCount; c++)
@@ -53,15 +54,15 @@ int Constraints::calRestLengths(std::vector<ngl::Vec3> m_currPos)
         auto id0 = constrIds[2*c];
         auto id1 = constrIds[2*c+1];
         restLengths[c]=( m_currPos[id0]- m_currPos[id1]).length();
-
     }
+    return restLengths;
 }
-void Constraints::solveConstraints(float _dt, std::vector<float> m_invMass, std::vector<ngl::Vec3> m_currPos)
+void Constraints::solveConstraints( std::vector<float>restLengths, float _dt, std::vector<float> &m_invMass, std::vector<ngl::Vec3> &m_currPos)
 {
     auto _dt2 = _dt * _dt;
 
-    std::vector<ngl::Vec3> m_tempVec;
-    for(auto i=0; i<_constraintTypes; i++)
+    //std::vector<ngl::Vec3> m_tempVec;
+    for(auto i=0; i<_constraintsCount; i++)
     {
         auto _id0 = constrIds[i*2];
         auto _id1 = constrIds[i*2+1];
@@ -70,17 +71,17 @@ void Constraints::solveConstraints(float _dt, std::vector<float> m_invMass, std:
         auto _w = _w0 + _w1;
         if (_w!=0.0f)
         {
-            m_tempVec[0]= m_currPos[_id0]- m_currPos[_id1];
-            auto mag = m_tempVec[0].length();
+            auto posDiff = m_currPos[_id0]- m_currPos[_id1];
+            auto mag = posDiff.length();
 
             if(mag!=0.0f) //skip particles in same pos
             {
-                m_tempVec[0].normalize();
+                posDiff.normalize();
                 auto C = mag - restLengths[i];
                 auto alpha = complianceArr[i] / _dt2;
                 auto correctionS = -C/(alpha + _w);
-                m_currPos[_id0]+= m_tempVec[0] * (correctionS * _w0);
-                m_currPos[_id1]+= m_tempVec[0] * (-correctionS * _w1);
+                m_currPos[_id0]+= posDiff * (correctionS * _w0);
+                m_currPos[_id1]+= posDiff * (-correctionS * _w1);
             }
 
         }

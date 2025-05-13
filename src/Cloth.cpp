@@ -15,17 +15,16 @@
 #include <Constraints.h>
 
 Cloth::Cloth(size_t _numX, size_t _numY, float zOffset, float spacing):
+num_Particles((_numX + 1) * (_numY + 1)),
 m_hash(spacing, num_Particles),
 m_constraints(num_Particles, _numX, _numY)
 
 {
-  num_Particles=(_numX + 1) * (_numY + 1);
   m_currPos.resize(num_Particles);
   m_prevPos.resize(num_Particles);
   m_restPos.resize(num_Particles);
   m_vel.resize(num_Particles);
   m_invMass.resize(num_Particles);
-  m_tempVec.resize(1);
   //make particle grid, make functiyon?
   for (auto _xi = 0; _xi <= _numX; ++_xi)
   {
@@ -42,7 +41,7 @@ m_constraints(num_Particles, _numX, _numY)
 
   //cretae hash
   m_constraints.makeConstraintPairs();
-  m_constraints.calRestLengths(m_currPos);
+  restLengths= m_constraints.calRestLengths(m_currPos);
 
 
 //FIND TRINAGLE INDEXES, make a function??
@@ -91,11 +90,8 @@ m_constraints(num_Particles, _numX, _numY)
   //createspatialhash
   m_hash.buildHash(m_currPos);
   auto maxDist= maxVel * subDT;
-  //std::vector<int> firstAdjId;
-  firstAdjId, adjIds = m_hash.queryAll(maxDist, m_currPos);
-
-  //queryall calls query
-
+  std::tie(firstAdjId, adjIds) = m_hash.queryAll(maxDist, m_currPos);
+  
   //per substep & per p
   for (auto step = 0; step < _numSubsteps; ++step)
   {
@@ -118,10 +114,17 @@ m_constraints(num_Particles, _numX, _numY)
     //otuisde as for c in numconstriants
     //make and
 
-    m_constraints.solveConstraints(_dt, m_invMass, m_currPos);
+    m_constraints.solveConstraints(restLengths, _dt, m_invMass, m_currPos);
     solveCollisions();
 
     //update velocities
+    for(auto p= 0; p < num_Particles; ++p)
+    {
+      if (m_invMass[p]>0)
+      {
+        m_vel[p]= (m_currPos[p]- m_prevPos[p])/ subDT;
+      }
+    }
     //update mesh
   }
 }
@@ -137,8 +140,8 @@ void Cloth::groundCollisions(float cloth_thickness, int p)
     if (p_y < ground_level)
     {
       auto damping = 1.0f; //reduce bounce
-      m_tempVec[0].set(m_currPos[p]-m_prevPos[p]);
-      m_currPos[p] = m_prevPos[p] + m_tempVec[0] * (1.0f - damping);
+      auto posDiff= m_currPos[p]-m_prevPos[p];
+      m_currPos[p] = m_prevPos[p] + posDiff * (1.0f - damping);
       m_currPos[p].m_y=ground_level; //clamp y pos to groun level
     }
   }
@@ -147,6 +150,8 @@ void Cloth::groundCollisions(float cloth_thickness, int p)
 void Cloth::solveCollisions()
 {
   auto thickness2= cloth_thickness * cloth_thickness;
+  auto minDist= cloth_thickness;
+
   for (auto p0 = 0; p0 < num_Particles; ++p0)
   {
     if (m_invMass[p0]>0)
@@ -163,7 +168,13 @@ void Cloth::solveCollisions()
           auto dist2 = dist * dist;
           if(dist2>thickness2 || dist2 != 0.0)
           {
-            
+            auto restDiff= m_restPos[0]- m_restPos[1];
+            auto restDist= restDiff.length();
+            auto restDist2= restDist* restDist;
+            if (restDist2<thickness2)
+            {
+              minDist = restDist;
+            }
           }
 
           //pos correction
@@ -183,9 +194,9 @@ void Cloth::solveCollisions()
           auto corrVec1= velAvg - velDiffp1;
 
           //friction?
-
-          m_currPos[p0] += corrVec0;
-          m_currPos[p1] += corrVec1;
+          auto friction= 1.0f;
+          m_currPos[p0] += corrVec0 * friction;
+          m_currPos[p1] += corrVec1 * friction;
 
 
 

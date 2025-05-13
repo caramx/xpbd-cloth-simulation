@@ -33,18 +33,19 @@ public :
 
 
 private :
-    std::vector<ngl::Vec3> m_currPos, m_prevPos, m_restPos, m_vel, m_tempVec;
+    std::vector<ngl::Vec3> m_currPos, m_prevPos, m_restPos, m_vel;
     std::vector<float> m_invMass;
     size_t num_Particles;
     std::vector<GLuint> triIds;
     std::vector<int> firstAdjId;
     std::vector<int> adjIds;
+    std::vector<float>restLengths;
 
     Constraints m_constraints;
     Hash m_hash;
     //void resetParticle(size_t _i);
     std::unique_ptr<ngl::MultiBufferVAO> clothVAO;
-    auto cloth_thickness = 1.0f;
+    float cloth_thickness = 1.0f;
     GLuint ebo;
 
 
