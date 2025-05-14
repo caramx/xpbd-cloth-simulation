@@ -27,3 +27,6 @@ The notes below show my research and understanding as well as algorithm ideas.
 ![IMG_1810](https://github.com/user-attachments/assets/3a5a24fd-7743-463d-9a8d-f7ea032efeaa)
 ![IMG_1809](https://github.com/user-attachments/assets/5677351a-b282-47a5-b0d2-cc13e2ee15c3)
 ![IMG_1808](https://github.com/user-attachments/assets/4846701a-0f98-43fd-b04d-643658a8f276)
+
+Making my GUI using Qt creator:
+![image](https://github.com/user-attachments/assets/f634f7d7-be75-4ec8-bab8-54e2a99e4133)
