@@ -61,14 +61,14 @@ void NGLScene::initializeGL()
   ngl::ShaderLib::linkProgramObject(shaderProgram);
   // and make it active ready to load values
   ngl::ShaderLib::use(shaderProgram);
-  m_view = ngl::lookAt({0,40,150},{0,0,0},{0,1,0});
+ // from, to , up
+  m_view = ngl::lookAt({0,40,100},{0,10,0},{0,1,0});
   ngl::ShaderLib::setUniform("camPos",0.0f, 40.0f, 150.0f);
   m_lightPos.set(0.0, 2.0f, 2.0f, 1.0f);
-  // setup the default shader material and light porerties
-  // these are "uniform" so will retain their values
+
   ngl::ShaderLib::setUniform("lightPosition", m_lightPos.toVec3());
   ngl::ShaderLib::setUniform("lightColor", 400.0f, 400.0f, 400.0f);
-  ngl::ShaderLib::setUniform("exposure", 5.2f);
+  ngl::ShaderLib::setUniform("exposure", 3.9f);
 
 
   ngl::VAOPrimitives::createLineGrid("floor",100,100,50);
@@ -212,7 +212,7 @@ void NGLScene::timerEvent(QTimerEvent *_event)
   {
     process_keys();
   }
-  size_t numSubSteps = 10; // Set number of substeps for simulation
+  size_t numSubSteps = 15; // Set number of substeps for simulation
   m_cloth->simulate(delta.count(), numSubSteps,objPos, radius );
   update();
 }

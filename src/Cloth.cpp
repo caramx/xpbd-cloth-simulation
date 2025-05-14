@@ -29,6 +29,7 @@ m_constraints(num_Particles, _numX, _numY)
   m_restPos.resize(num_Particles);
   m_vel.resize(num_Particles);
   m_invMass.resize(num_Particles);
+  m_normals.resize(num_Particles);
   //make particle grid, make functiyon?
   for (auto _xi = 0; _xi <= _numX; ++_xi)
   {
@@ -84,20 +85,35 @@ m_constraints(num_Particles, _numX, _numY)
   //opengl connection
   clothVAO = ngl::vaoFactoryCast<ngl::MultiBufferVAO>(
   ngl::VAOFactory::createVAO(ngl::multiBufferVAO,GL_TRIANGLES));
-  glGenBuffers(1, &ebo); // 1 means 1 buffer object
   if (!clothVAO)
   {
-    std::cerr << "1clothVAO is null in setCloth()\n";
+    std::cerr << "ClothVAO is null in Cloth constructor\n";
     return;
   }
   clothVAO->bind();
-  clothVAO->setData(ngl::MultiBufferVAO::VertexData(0,0));
+
+  // Setup Buffer 0 for Vertex Positions (managed by MultiBufferVAO)
+  clothVAO->setData(ngl::MultiBufferVAO::VertexData(m_currPos.size() * sizeof(ngl::Vec3), m_currPos[0].m_x));
+
+  // Setup EBO (Element Buffer Object for indices)
+  glGenBuffers(1, &ebo);
   glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
-  // use the index buffer ebo to look up vertex positions and vertex buffer (from m_currPos) to fetch the actual positions.
   glBufferData(GL_ELEMENT_ARRAY_BUFFER, triIds.size() * sizeof(GLuint), triIds.data(), GL_STATIC_DRAW);
+
+  // Setup VBO for Normals (m_normalVBO - we manage this one manually with the VAO)
+  glGenBuffers(1, &m_normalVBO);
+  glBindBuffer(GL_ARRAY_BUFFER, m_normalVBO);
+  glBufferData(GL_ARRAY_BUFFER, m_normals.size() * sizeof(ngl::Vec3), nullptr, GL_DYNAMIC_DRAW); // Initialize with null data for dynamic updates
+
   clothVAO->unbind();
+  glBindBuffer(GL_ARRAY_BUFFER, 0); // Unbind the VBO after VAO unbind
+  // EBO remains bound to the VAO state, no need to unbind GL_ELEMENT_ARRAY_BUFFER here generally.
+
+  //calculateNormals(); // Calculate initial normals
 
 }
+
+
  void Cloth::simulate(float _dt, size_t _numSubsteps, ngl::Vec3 & objPos, float &radius )
 {
   ngl::Vec3 const gravity(0.0f, -9.81f, 0.0f);
@@ -157,7 +173,7 @@ void Cloth::groundCollisions(float cloth_thickness, int p)
   {
     if (p_y < ground_level)
     {
-      auto damping = 0.8f; //reduce bounce
+      auto damping = 0.5f; //reduce bounce
       auto posDiff= m_currPos[p]-m_prevPos[p];
       m_currPos[p] = m_prevPos[p] + (posDiff * - damping);
       m_currPos[p].m_y=ground_level; //clamp y pos to groun level
@@ -225,17 +241,17 @@ void Cloth::solveCollisions()
 
 void Cloth::objectCollisions(ngl::Vec3 & objPos, float &radius)
 {
-
+  auto offset= 0.9f;
   for (size_t i = 0; i < num_Particles; ++i)
   {
     if (m_invMass[i] > 0.0f)
     {
       auto dir = m_currPos[i] - objPos;
       auto dist = dir.length();
-      if (dist < radius + cloth_thickness)
+      if (dist < radius + cloth_thickness + offset)
       {
         dir.normalize();
-        auto penetration = radius + (cloth_thickness) - dist;
+        auto penetration = radius + cloth_thickness + offset - dist;
         m_currPos[i] += dir * penetration;
 
         // dampen velocity
@@ -246,17 +262,52 @@ void Cloth::objectCollisions(ngl::Vec3 & objPos, float &radius)
   }
 }
 
-void Cloth::resetCloth()
+void Cloth::calculateNormals()
 {
-//   const auto& vert = m_currPos[_i];  // Get the vertex data for the particle
+  // zeros
+  std::fill(m_normals.begin(), m_normals.end(), ngl::Vec3(0.0f, 0.0f, 0.0f));
 
-//   m_restPos[_i].set(vert.x, vert.y, vert.z); // Using the vertex position (x, y, z)
-//
-//   m_vel[_i] = ngl::Vec3(0.0f, -9.81f, 0.0f);
+  // Iterate over all triangles
+  for (size_t i = 0; i < triIds.size(); i += 3)
+  {
+    // Get the indices of the vertices for this triangle
+    GLuint id0 = triIds[i];
+    GLuint id1 = triIds[i + 1];
+    GLuint id2 = triIds[i + 2];
+
+    auto p0 = m_currPos[id0];
+    auto p1 = m_currPos[id1];
+    auto p2 = m_currPos[id2];
+
+    ngl::Vec3 edge1 = p1 - p0;
+    ngl::Vec3 edge2 = p2 - p0;
+
+    ngl::Vec3 faceNormal = edge1.cross(edge2);
+
+    m_normals[id0] += faceNormal;
+    m_normals[id1] += faceNormal;
+    m_normals[id2] += faceNormal;
+  }
+
+  // Normalize all vertex normals
+  for (size_t p = 0; p < num_Particles; ++p)
+  {
+    m_normals[p].normalize();
+  }
 }
 
-void Cloth::render() const
+void Cloth::resetCloth()
 {
+  m_currPos = m_restPos;
+  m_prevPos = m_restPos;
+  std::fill(m_normals.begin(), m_normals.end(), ngl::Vec3(0.0f, 0.0f, 0.0f));
+  std::fill(m_vel.begin(), m_vel.end(), ngl::Vec3(0.0f, 0.0f, 0.0f));
+}
+
+void Cloth::render()
+{
+  calculateNormals();
+
   if (!clothVAO)
   {
     std::cerr << "clothVAO is null in render()\n";
@@ -264,16 +315,26 @@ void Cloth::render() const
   }
 
   clothVAO->bind();
+  // Update and set up Positions (using MultiBufferVAO for buffer 0, attribute location 0)
   clothVAO->setData(0, ngl::MultiBufferVAO::VertexData(
       m_currPos.size() * sizeof(ngl::Vec3),
       m_currPos[0].m_x));
+  clothVAO->setVertexAttributePointer(0, 3, GL_FLOAT, 0, 0);
+  glEnableVertexAttribArray(0);
 
-  clothVAO->setVertexAttributePointer(0, 3, GL_FLOAT, 0, 0);// the 3 means 3 componetes (xyz) [er vertex attr)
-  // Upload triangle indices once
-  // glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
+  // Update and set up Normals (manually using m_normalVBO for attribute location 1)
+  glBindBuffer(GL_ARRAY_BUFFER, m_normalVBO);
+  glBufferSubData(GL_ARRAY_BUFFER, 0, m_normals.size() * sizeof(ngl::Vec3), &m_normals[0].m_x);
+  glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 0, nullptr); // Attribute location 1 for normals
+  glEnableVertexAttribArray(1);
+
+  // EBO is already bound to the VAO from the constructor (glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);)
   glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(triIds.size()), GL_UNSIGNED_INT, nullptr);
-  //glEnable(GL_PROGRAM_POINT_SIZE);
-  //clothVAO->draw();
-  //glDisable(GL_PROGRAM_POINT_SIZE);
+
+  // Disable attribute arrays
+  glDisableVertexAttribArray(0);
+  glDisableVertexAttribArray(1);
+
   clothVAO->unbind();
+  glBindBuffer(GL_ARRAY_BUFFER, 0); // Unbind VBO after VAO unbind
 }

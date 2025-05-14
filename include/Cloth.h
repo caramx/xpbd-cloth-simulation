@@ -20,13 +20,14 @@ public :
 
     // Change the constructor signature:
     Cloth(size_t _numX, size_t _numY, float yOffset, float spacing);
-    void update(float _dt);
-    void render() const;
+    //void update(float _dt);
+    void render();
     void groundCollisions(float cloth_thickness, int p);
     void objectCollisions(ngl::Vec3 & objPos, float &radius);
     void solveCollisions ();
     void simulate(float _dt, size_t _numSubsteps, ngl::Vec3 & objPos, float &radius);
     void resetCloth();
+    void calculateNormals();
 
     //void move(float _dx, float _dy, float _dz);
 
@@ -34,7 +35,7 @@ public :
 
 
 private :
-    std::vector<ngl::Vec3> m_currPos, m_prevPos, m_restPos, m_vel;
+    std::vector<ngl::Vec3> m_currPos, m_prevPos, m_restPos, m_vel, m_normals;
     std::vector<float> m_invMass;
     size_t num_Particles;
     std::vector<GLuint> triIds;
@@ -46,8 +47,9 @@ private :
     Hash m_hash;
     //void resetParticle(size_t _i);
     std::unique_ptr<ngl::MultiBufferVAO> clothVAO;
-    float cloth_thickness = 1.0f;
+    float cloth_thickness = 0.1f;
     GLuint ebo;
+    GLuint m_normalVBO;
 
 
 };
