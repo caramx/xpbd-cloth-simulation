@@ -1,5 +1,5 @@
 [![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/hhQzWvz6)
-![Screenshot from 2025-05-14 16-32-03](https://github.com/user-attachments/assets/05176231-b227-4c76-a04a-7ffd504ea665)
+
 
 # Cara Mannix CFGAA Assignment
 >s5625592
