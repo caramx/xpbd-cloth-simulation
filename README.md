@@ -1,4 +1,5 @@
 [![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/hhQzWvz6)
+![Screenshot from 2025-05-14 16-32-03](https://github.com/user-attachments/assets/05176231-b227-4c76-a04a-7ffd504ea665)
 
 # Cara Mannix CFGAA Assignment
 >s5625592
@@ -29,4 +30,5 @@ The notes below show my research and understanding as well as algorithm ideas.
 ![IMG_1808](https://github.com/user-attachments/assets/4846701a-0f98-43fd-b04d-643658a8f276)
 
 Making my GUI using Qt creator:
-![image](https://github.com/user-attachments/assets/f634f7d7-be75-4ec8-bab8-54e2a99e4133)
+
+![Screenshot from 2025-05-14 16-32-03](https://github.com/user-attachments/assets/1a38033d-0ccf-4c44-9212-979cfb0d043a)
