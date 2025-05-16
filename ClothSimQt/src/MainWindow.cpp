@@ -9,15 +9,6 @@ MainWindow::MainWindow(QWidget *parent)
     m_gl = new NGLScene(this);
     m_ui->mgridLayout->addWidget(m_gl,0,0,3,3);
 
-    //connect(m_ui->sizeXBox, SIGNAL(valueChanged(double)),
-        //    m_gl, SLOT(getParameters(double)));
-
-   // connect(m_ui->sizeYBox, SIGNAL(valueChanged(double)),
-       //     m_gl, SLOT(getPBR(double)));
-
-
-    // connect(m_ui->thicknessBox, SIGNAL(valueChanged(double)),
-    //     m_gl, SLOT(getPBR(double)));
 
     connect(m_ui->roughnessBox, SIGNAL(valueChanged(double)),
             this, SLOT(getPBR(double)));
@@ -34,6 +25,13 @@ MainWindow::MainWindow(QWidget *parent)
     connect(m_ui->colBBox, SIGNAL(valueChanged(double)),
             this, SLOT(getPBR(double)));
 
+//hanging?
+    connect(m_ui->hangClothcheckBox, SIGNAL(toggled(bool)),
+            m_gl, SLOT(checkIfHanging(bool)));
+
+
+    connect(m_ui->thicknessBox, SIGNAL(valueChanged(double)),
+            m_gl, SLOT(getClothThickness(double)));
 
      //RESET
     connect(m_ui->resetButton, SIGNAL(clicked(bool)),
@@ -58,7 +56,8 @@ MainWindow::~MainWindow()
     delete m_ui;
 }
 
-//void Ma
+
+
 void MainWindow::getPBR(double)
 {
     if (!m_gl) return;

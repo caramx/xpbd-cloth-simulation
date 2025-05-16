@@ -61,6 +61,8 @@ public:
 public slots:
     //void getParameters(double value);
     void simulateCheck();
+    void getClothThickness(double value);
+    void checkIfHanging(bool);
     void windCheck(bool ticked);
     void windStrengthValue(int value);
     void callReset();
@@ -94,7 +96,7 @@ private:
     //----------------------------------------------------------------------------------------------------------------------
     void mouseReleaseEvent ( QMouseEvent *_event ) override;
 
-    //----------------------------------------------------------------------------------------------------------------------
+    //----------------------------------------------------------------s------------------------------------------------------
     /// @brief this method is called everytime the mouse wheel is moved
     /// inherited from QObject and overridden here.
     /// @param _event the Qt Event structure
@@ -118,15 +120,15 @@ private:
 
     //cloth
     std::unique_ptr<Cloth>m_cloth;
+    //float m_clothThickness=0.1f;
     ngl::Vec3 m_clothAlbedo{0.7f, 0.0f, 0.7f};
     float m_clothRoughness= 0.4;
     float m_clothMetallic=0.5;
-    int m_windStrength=1;
-    GLuint ebo;
-    float radius= 5;
-    ngl::Vec3 objPos{0.0f, 20.0f, 0.0f};
 
-    bool m_windTrue = false;
+    GLuint m_ebo;
+    float m_radius= 5;
+    ngl::Vec3 m_objPos{0.0f, 20.0f, 0.0f};
+
     bool m_simulateTrue = false;
     bool m_animate = true;
     ngl::Mat4 m_view;

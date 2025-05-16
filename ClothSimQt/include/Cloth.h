@@ -19,40 +19,51 @@ class Cloth : public QObject
 public :
 
     // Change the constructor signature:
-    Cloth(size_t _numX, size_t _numY, float yOffset, float spacing);
+    Cloth();
+    //~Cloth();
     //void update(float _dt);
     void render();
     void generateMesh();
-    void groundCollisions(float cloth_thickness, int p);
-    void objectCollisions(ngl::Vec3 & objPos, float &radius);
-    void solveCollisions ();
-    void simulate(float _dt, size_t _numSubsteps, ngl::Vec3 & objPos, float &radius, bool  m_windTrue, int m_windStrength);
+    void groundCollisions(int _p);
+    void objectCollisions(ngl::Vec3 & _objPos, float & _radius);
+    void solveCollisions();
+    void simulate(float _dt, size_t _numSubsteps, ngl::Vec3 & _objPos, float & _radius);
     void resetCloth();
+    void addRandomness();
+    void setHanging(bool ticked);
     void calculateNormals();
-    void calWindForce(float m_windStrength);
-
-    //void move(float _dx, float _dy, float _dz);
+    void setThickness(float value);
+    void calWindForce();
+    void setWind(bool ticked);
+    void setWindStrength(int value);
 
     // CPU-side geometry data
 
 
 private :
     std::vector<ngl::Vec3> m_currPos, m_prevPos, m_restPos, m_vel, m_normals, m_faceNormals, m_pWindForce;
+    size_t m_numX=80;
+    size_t m_numY=80;
+    float m_yOffset = 30.0f;
+    float m_spacing = 0.5f;
     std::vector<float> m_invMass;
-    size_t num_Particles;
-    std::vector<GLuint> triIds, edgeIds;
-    std::vector<int> firstAdjId;
-    std::vector<int> adjIds;
-    std::vector<float>restLengths;
-    bool fixedCorners = false;
-    float cloth_thickness = 0.1f;
 
+    size_t m_numParticles;
+    std::vector<GLuint> m_triIds, m_edgeIds;
+    std::vector<int> m_firstAdjId;
+    std::vector<int> m_adjIds;
+    std::vector<float>m_restLengths;
+
+    float m_clothThickness=0.1f;
+    bool m_hanging =false;
+    bool m_windTrue = false;
+    int m_windStrength=1;
 
     Constraints m_constraints;
     Hash m_hash;
 
-    std::unique_ptr<ngl::MultiBufferVAO> clothVAO;
-    GLuint ebo;
+    std::unique_ptr<ngl::MultiBufferVAO> m_clothVAO;
+    GLuint m_ebo;
     GLuint m_normalVBO;
 
 

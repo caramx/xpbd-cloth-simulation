@@ -73,10 +73,10 @@ void NGLScene::initializeGL()
 
 
   ngl::VAOPrimitives::createLineGrid("floor",100,100,50);
-  ngl::VAOPrimitives::createSphere("sphere", radius , 30);
+  ngl::VAOPrimitives::createSphere("sphere", m_radius , 30);
 
   //CREATE CLOTH
-  m_cloth =std::make_unique<Cloth>(80, 80, 30.0f, 0.5f);
+  m_cloth =std::make_unique<Cloth>();
 
 
 
@@ -148,7 +148,7 @@ void NGLScene::paintGL()
   ngl::ShaderLib::setUniform("roughness", 0.2f);
  // ngl::ShaderLib::setUniform("ao", 0.2f);
   ngl::Transformation sphereTransform;
-  sphereTransform.setPosition(objPos[0],objPos[1],objPos[2]);
+  sphereTransform.setPosition(m_objPos[0],m_objPos[1],m_objPos[2]);
   m_transform = sphereTransform;
   loadMatricesToShader();
   ngl::VAOPrimitives::draw("sphere");
@@ -224,27 +224,37 @@ void NGLScene::callReset()
 
 void NGLScene::windCheck(bool ticked)
 {
-    m_windTrue= ticked;
+
+    m_cloth-> setWind(ticked);
+
 }
 
 void NGLScene::windStrengthValue(int value)
 {
-    m_windStrength = value;
+    m_cloth-> setWindStrength(value);
 }
 
 void NGLScene::updatePBR(double currentRoughness, double currentMetallic, double currentColorR, double currentColorG, double currentColorB)
 {
-
-
     m_clothRoughness = static_cast<float>(currentRoughness);
     m_clothMetallic = static_cast<float>(currentMetallic);
     float R=static_cast<float>(currentColorR);
     float G=static_cast<float>(currentColorG);
     float B=static_cast<float>(currentColorB);
     m_clothAlbedo.set(R, G, B);
-
-
     update(); // trigger redraw
+}
+
+void NGLScene::checkIfHanging(bool ticked)
+{
+
+    m_cloth->setHanging(ticked);
+
+}
+void NGLScene::getClothThickness(double value)
+{
+    m_cloth-> setThickness(value);
+    update();
 }
 
 
@@ -263,7 +273,7 @@ void NGLScene::timerEvent(QTimerEvent *_event)
 
   if(m_simulateTrue)
   {
-    m_cloth->simulate(delta.count(), numSubSteps,objPos, radius, m_windTrue, m_windStrength);
+    m_cloth->simulate(delta.count(), numSubSteps, m_objPos, m_radius);
   }
 
   update();
