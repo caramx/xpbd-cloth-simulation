@@ -1,16 +1,17 @@
 [![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/hhQzWvz6)
-
+Marks will be awarded for clarity of research and use of images / algorithms. As software design is an iterative process it is expected that the actual program will have evolved, and this process should be reflected on in the project report. Marks will be awarded for good use of C++, data structure design and documentation of the code with respect to and algorithms and techniques used. 
 
 # Cara Mannix CFGAA Assignment
 >s5625592
 
 ## Cloth Simulation
 
-### Research
+### Initial research
 In my research for constructing a cloth simulation, I will be using the observations of Matthias Müller as my mathematical base. I therefore plan to design my code using extended positon based dynamics (XPBD, substepping, and spatial hashing). 
 I will also enforce a maximal velocity to prevent missing collisions 
+#### Design Consideration
 
-#### Key formula
+#### Key formula and algorithms
 
 XPBD correction scalar s=-C / w+α
 
@@ -29,6 +30,13 @@ The notes below show my research and understanding as well as algorithm ideas.
 ![IMG_1809](https://github.com/user-attachments/assets/5677351a-b282-47a5-b0d2-cc13e2ee15c3)
 ![IMG_1808](https://github.com/user-attachments/assets/4846701a-0f98-43fd-b04d-643658a8f276)
 
+##### Code evolution
+Problems, solution evolution due to Qt buttons signaals and slots
+
+
+
 Making my GUI using Qt creator:
 
 ![Screenshot from 2025-05-14 16-32-03](https://github.com/user-attachments/assets/1a38033d-0ccf-4c44-9212-979cfb0d043a)
+
+Reflection 
