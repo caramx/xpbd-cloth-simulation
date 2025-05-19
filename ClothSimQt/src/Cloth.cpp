@@ -12,6 +12,7 @@
 #include <ngl/VAOFactory.h>
 #include <algorithm>
 #include <Hash.h>
+#include <Torus.h>
 #include <Constraints.h>
 #include <cstdlib>
 #include <ctime>
@@ -20,7 +21,7 @@
 
 Cloth::Cloth():
     m_numParticles((m_numX + 1) * (m_numY + 1)),
-    m_hash(m_spacing, m_numParticles),
+    m_hash(m_spacing),
     m_constraints(m_numParticles, m_numX, m_numY)
 
 {
@@ -112,10 +113,10 @@ void Cloth::generateMesh()
             m_triIds.push_back(bottomLeft);
             m_triIds.push_back(bottomRight);
 
-            // edgeIds.push_back(topLeft);
-            // edgeIds.push_back(topRight);
+            m_edgeIds.push_back(topLeft);
+            m_edgeIds.push_back(topRight);
 
-            // edgeIds.push_back(topLeft);
+            //edgeIds.push_back(topLeft);
             // edgeIds.push_back(bottomLeft);
 
 
@@ -143,7 +144,7 @@ void Cloth::addRandomness()
 
 
 
-void Cloth::simulate(float _dt, size_t _numSubsteps, ngl::Vec3 & _objPos, float & _radius)
+void Cloth::simulate(float _dt, size_t _numSubsteps, ngl::Vec3 & _objPos, float & _radius, bool m_noObj, std::string _obj)
 {
 
     std::cout<<"weight " << m_clothThickness <<"\n";
@@ -154,7 +155,7 @@ void Cloth::simulate(float _dt, size_t _numSubsteps, ngl::Vec3 & _objPos, float 
     //createspatialhash
     m_hash.buildHash(m_currPos);
     auto maxDist= maxVel * subDT;
-    std::tie(m_firstAdjId, m_adjIds) = m_hash.queryAll(maxDist, m_currPos);
+    std::tie(m_pFirstAdjId, m_pAdjIds) = m_hash.queryAll(maxDist, m_currPos);
 
     std::fill(m_invMass.begin(), m_invMass.end(), 1.0f);
 
@@ -214,7 +215,10 @@ void Cloth::simulate(float _dt, size_t _numSubsteps, ngl::Vec3 & _objPos, float 
 
         m_constraints.solveConstraints(m_restLengths, subDT, m_invMass, m_currPos);
         solveCollisions();
-        objectCollisions(_objPos, _radius);
+        if (m_noObj==false)
+        {
+            objectCollisions(_objPos, _radius, _obj, maxDist);
+        }
 
         //update velocities
         for(auto p= 0; p < m_numParticles; ++p)
@@ -254,11 +258,11 @@ void Cloth::solveCollisions()
     {
         if (m_invMass[p0]>0)
         {
-            auto first = m_firstAdjId[p0];
-            auto last = m_firstAdjId[p0+1];
+            auto first = m_pFirstAdjId[p0];
+            auto last = m_pFirstAdjId[p0+1];
             for (auto i = first; i < last; ++i)
             {
-                auto p1= m_adjIds[i];
+                auto p1= m_pAdjIds[i];
                 if(m_invMass[p1]>0)
                 {
                     auto posDiff = m_currPos[p1] - m_currPos[p0];
@@ -292,7 +296,7 @@ void Cloth::solveCollisions()
                     auto corrVec1= velAvg - velDiffp1;
 
                     //friction?
-                    auto friction= 1.0f;
+                    auto friction= 0.5f;
                     m_currPos[p0] += corrVec0 * friction;
                     m_currPos[p1] += corrVec1 * friction;
                 }
@@ -303,26 +307,161 @@ void Cloth::solveCollisions()
     }
 }
 
-void Cloth::objectCollisions(ngl::Vec3 & _objPos, float & _radius)
+ngl::Vec3 Cloth::closestPointOnTriangle(const ngl::Vec3& P, const ngl::Vec3& A, const ngl::Vec3& B, const ngl::Vec3& C)
 {
-    auto offset= 0.9f;
-    for (size_t i = 0; i < m_numParticles; ++i)
-    {
-        if (m_invMass[i] > 0.0f)
-        {
-            auto dir = m_currPos[i] - _objPos;
-            auto dist = dir.length();
-            if (dist < _radius + m_clothThickness + offset)
-            {
-                dir.normalize();
-                auto penetration = _radius + m_clothThickness + offset - dist;
-                m_currPos[i] += dir * penetration;
 
-                // dampen velocity
-                auto vel = m_currPos[i] - m_prevPos[i];
-                m_prevPos[i] = m_currPos[i] - vel * 0.5f;
+    auto AB = B - A;
+    auto AC = C - A;
+    auto AP = P - A;
+              // Compute dot products
+    float d1 = AB.dot(AP);
+    float d2 = AC.dot(AP);
+              // Check if P is in vertex region outside A
+    if (d1 <= 0.0f && d2 <= 0.0f)
+        return A;
+           // Check if P is in vertex region outside B
+    auto BP = P - B;
+    auto d3 = AB.dot(BP);
+    auto d4 = AC.dot(BP);
+    if (d3 >= 0.0f && d4 <= d3)
+        return B;
+           // Check if P is in edge region of AB
+    auto vc = d1 * d4 - d3 * d2;
+    if (vc <= 0.0f && d1 >= 0.0f && d3 <= 0.0f)
+    {
+        float v = d1 / (d1 - d3);
+    return A + v * AB;
+    }
+
+ // Check if P is in vertex region outside C
+   auto CP = P - C;
+   auto d5 = AB.dot(CP);
+   auto d6 = AC.dot(CP);
+   if (d6 >= 0.0f && d5 <= d6)
+     return C;
+
+  // Check if P is in edge region of AC
+   auto vb = d5 * d2 - d1 * d6;
+   if (vb <= 0.0f && d2 >= 0.0f && d6 <= 0.0f)
+   {
+     auto w = d2 / (d2 - d6);
+   return A + w * AC;
+   }
+
+ // Check if P is in edge region of BC
+   auto va = d3 * d6 - d5 * d4;
+   if (va <= 0.0f && (d4 - d3) >= 0.0f && (d5 - d6) >= 0.0f)
+   {
+     auto w = (d4 - d3) / ((d4 - d3) + (d5 - d6));
+   return B + w * (C - B);
+   }
+
+ // P is inside face region. Compute barycentric coordinates (u, v, w)
+   auto denom = 1.0f / (va + vb + vc);
+   auto v = vb * denom;
+   auto w = vc * denom;
+   return A + AB * v + AC * w;
+
+}
+
+void Cloth::objectCollisions(ngl::Vec3 & _objPos, float & _radius,  std::string _obj, float maxDist )
+ {
+     auto offset= 0.9f;
+
+    if(_obj== "SPHERE")
+    {
+
+        for (size_t i = 0; i < m_numParticles; ++i)
+        {
+            if (m_invMass[i] > 0.0f)
+            {
+
+
+                auto dir = m_currPos[i] - _objPos;
+                auto dist = dir.length();
+                if (dist < _radius + m_clothThickness + offset)
+                {
+                    dir.normalize();
+                     auto penetration = _radius + m_clothThickness + offset - dist;
+                    m_currPos[i] += dir * penetration;
+
+                                // dampen velocity
+                    auto vel = m_currPos[i] - m_prevPos[i];
+                    m_prevPos[i] = m_currPos[i] - vel * 0.5f;
+
+                }
+
             }
         }
+    }
+    if(_obj== "TORUS")
+    {
+        std::vector<ngl::Vec3> triangleCenters;
+
+        triangleCenters.reserve(m_torusTriangles.size());
+        for(const auto& tri : m_torusTriangles)
+        {
+            ngl::Vec3 center = (tri[0] + tri[1] + tri[2]) / 3.0f;
+            triangleCenters.push_back(center);
+        }
+
+        // Create a separate hash for triangle centers with appropriate size
+        Hash triangleHash(m_clothThickness * 5.0f);
+        triangleHash.buildHash(triangleCenters);
+
+        maxDist+=1.2;
+        // Use the new hash to query all particles against triangle centers
+        std::vector<int> triFirstAdjId;
+        std::vector<int> triAdjIds;
+        std::tie(triFirstAdjId, triAdjIds) = triangleHash.queryAll(maxDist, m_currPos);
+
+        // For each particle
+        for(size_t i = 0; i < m_numParticles; ++i)
+        {
+            if (m_invMass[i] <= 0.0f) continue; // Skip fixed particles
+
+            // Get the query results
+            int queryStart = triFirstAdjId[i];
+            int queryEnd = triFirstAdjId[i+1];
+
+            // Check only nearby triangles
+            for(int q = queryStart; q < queryEnd; ++q)
+            {
+                int triIdx = triAdjIds[q];
+
+                if(triIdx >= 0 && triIdx < m_torusTriangles.size())
+                {
+                    const auto& tri = m_torusTriangles[triIdx];
+
+                    // Your existing closest point and collision code
+                    auto v0 = tri[0];
+                    auto v1 = tri[1];
+                    auto v2 = tri[2];
+
+                    auto closestP = closestPointOnTriangle(m_currPos[i], v0, v1, v2);
+                    auto dir = m_currPos[i] - closestP;
+                    auto dist = dir.length();
+
+                    if (dist < m_clothThickness + offset)
+                    {
+                        // Collision response
+                        dir.normalize();
+                        auto penetration = m_clothThickness + offset - dist;
+                        m_currPos[i] += dir * penetration;
+
+                        // Dampen velocity
+                        auto vel = m_currPos[i] - m_prevPos[i];
+                        m_prevPos[i] = m_currPos[i] - vel * 0.5f;
+                    }
+                }
+            }
+        }
+    }
+
+    if(_obj==" TRIANGLE")
+    {
+
+
     }
 }
 
@@ -368,9 +507,8 @@ void Cloth::calculateNormals()
 void Cloth::calWindForce()
 {
     double scaledStrength = m_windStrength/1+ m_clothThickness; //1000.0f
-    std::cout<<"wind strength" << scaledStrength <<'\n';
-    ngl::Vec3 windDir{1.0f,0.0f,0.0f};
-    ngl::Vec3 windVel = windDir* scaledStrength ;
+
+    ngl::Vec3 windVel = m_windDir* scaledStrength ;
 
     std::fill( m_pWindForce.begin(),  m_pWindForce.end(), ngl::Vec3(0.0f, 0.0f, 0.0f));
 
@@ -421,6 +559,11 @@ void Cloth::calWindForce()
 
 }
 
+void Cloth::setWindDir(ngl::Vec3 value)
+{
+    m_windDir = value;
+}
+
 void Cloth::setWind(bool ticked)
 {
     if (ticked)
@@ -449,6 +592,11 @@ void Cloth::setHanging(bool ticked)
     else m_hanging =false;
 }
 
+void Cloth::getTriangles(std::vector<std::array<ngl::Vec3, 3>>& torusTriangles )
+{
+    m_torusTriangles= torusTriangles;
+    std::cout << "Received " << m_torusTriangles.size() << " triangles for collision" << std::endl;
+}
 
 void Cloth::resetCloth()
 {

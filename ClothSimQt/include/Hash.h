@@ -12,12 +12,12 @@
 class Hash
 {
 public:
-    Hash(float _spacing, size_t _numParticles);
+    Hash(float _spacing, size_t initialCapacity = 1000);
     ngl::Vec3 makeHash(ngl::Vec3 _coordsVec);
-    void buildHash(const std::vector<ngl::Vec3>& m_currPos);
+    void buildHash(const std::vector<ngl::Vec3>& positions);
     int hashCoords(ngl::Vec3 _coordsVec);
-    void query(float _maxDist, int _id, const std::vector<ngl::Vec3>& m_currPos);
-    std::pair<std::vector<int>, std::vector<int>> queryAll(float _maxDist, const std::vector<ngl::Vec3>& m_currPos);
+    void query(float _maxDist, int _id,const std::vector<ngl::Vec3>& positions);
+    std::pair<std::vector<int>, std::vector<int>> queryAll(float _maxDist, const std::vector<ngl::Vec3>& positions);
 
 
 
@@ -31,8 +31,11 @@ private:
     std::vector<int> m_queryIds;
     int m_querySize = 0;
     std::vector<int> m_firstAdjId;
+    std::vector<ngl::Vec3> m_hashedPoints;
     std::vector<int> m_adjIds;
+    size_t m_domainSize = 0;
     size_t m_tableSize;
+    size_t m_dataSize;
 
 
 

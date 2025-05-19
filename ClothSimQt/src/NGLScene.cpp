@@ -7,6 +7,7 @@
 #include <ngl/ShaderLib.h>
 #include <ngl/Transformation.h>
 #include <ngl/Util.h>
+#include <Torus.h>
 #include <iostream>
 
 NGLScene::NGLScene(QWidget * _parent) : QOpenGLWidget(_parent)
@@ -72,11 +73,24 @@ void NGLScene::initializeGL()
   ngl::ShaderLib::setUniform("exposure", 4.6f);
 
 
+  //create torus
+  ngl::Torus torus;
+  auto torusTriangles = torus.createTorus("TORUS", 4, 10, 60, 60, false);
+
+
+
   ngl::VAOPrimitives::createLineGrid("floor",100,100,50);
-  ngl::VAOPrimitives::createSphere("sphere", m_radius , 30);
+
 
   //CREATE CLOTH
   m_cloth =std::make_unique<Cloth>();
+
+  //CREATe SPhere
+  ngl::VAOPrimitives::createSphere("SPHERE", m_radius , 30);
+
+
+
+  m_cloth->getTriangles(torusTriangles);
 
 
 
@@ -142,16 +156,33 @@ void NGLScene::paintGL()
   loadMatricesToShader();
   ngl::VAOPrimitives::draw("floor");
 
-   // Draw sphere
-  ngl::ShaderLib::setUniform("albedo", 0.0f, 0.5f, 1.0f);
-  ngl::ShaderLib::setUniform("metallic", 0.9f);
-  ngl::ShaderLib::setUniform("roughness", 0.2f);
- // ngl::ShaderLib::setUniform("ao", 0.2f);
-  ngl::Transformation sphereTransform;
-  sphereTransform.setPosition(m_objPos[0],m_objPos[1],m_objPos[2]);
-  m_transform = sphereTransform;
-  loadMatricesToShader();
-  ngl::VAOPrimitives::draw("sphere");
+  if(m_noObj==false)
+  {
+    ngl::ShaderLib::setUniform("albedo", 0.0f, 0.5f, 1.0f);
+    ngl::ShaderLib::setUniform("metallic", 0.9f);
+    ngl::ShaderLib::setUniform("roughness", 0.2f);
+         // ngl::ShaderLib::setUniform("ao", 0.2f);
+    ngl::Transformation objTransform;
+
+
+    m_objPos[1]=20;
+    if( m_obj=="TORUS")
+    {
+        objTransform.setRotation(90.0, 0.0f,0.0f);
+        objTransform.setPosition(0.0f, 10.0f,0.0f);
+
+    }
+    else
+    {
+    objTransform.setPosition(m_objPos[0],m_objPos[1],m_objPos[2]);
+    }
+    m_transform = objTransform;
+
+    loadMatricesToShader();
+    ngl::VAOPrimitives::draw(m_obj);
+  }
+
+
 
   // Draw text
   ngl::ShaderLib::use(ngl::nglTextShader);
@@ -245,6 +276,26 @@ void NGLScene::updatePBR(double currentRoughness, double currentMetallic, double
     update(); // trigger redraw
 }
 
+
+void NGLScene::objSelection(int value)
+{
+    if(value==2)
+    {
+        m_obj = "SPHERE";
+    }
+
+    if(value==1)
+    {
+         m_obj = "TORUS";
+    }
+
+    if(value==0)
+    {
+        m_obj = "TRIANGLE";
+    }
+
+}
+
 void NGLScene::checkIfHanging(bool ticked)
 {
 
@@ -255,6 +306,20 @@ void NGLScene::getClothThickness(double value)
 {
     m_cloth-> setThickness(value);
     update();
+}
+
+void NGLScene::getWindDir(ngl::Vec3 value)
+{
+    m_cloth -> setWindDir(value);
+}
+
+void NGLScene::getObjStatus(bool noObj)
+{
+    m_noObj= false;
+    if (noObj)
+    {
+        m_noObj= true;
+    }
 }
 
 
@@ -273,8 +338,8 @@ void NGLScene::timerEvent(QTimerEvent *_event)
 
   if(m_simulateTrue)
   {
-    m_cloth->simulate(delta.count(), numSubSteps, m_objPos, m_radius);
+    m_cloth->simulate(delta.count(), numSubSteps, m_objPos, m_radius, m_noObj, m_obj);
   }
-
+//make obj a struct??
   update();
 }

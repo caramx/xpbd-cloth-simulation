@@ -22,13 +22,13 @@ target_sources(${TargetName} PRIVATE
         src/Hash.cpp
         src/NGLScene.cpp
         src/NGLSceneMouseControls.cpp
-        src/ProcObj.cpp
+        src/Torus.cpp
         include/MainWindow.h
         include/Cloth.h
         include/Constraints.h
         include/Hash.h
         include/NGLScene.h
-        include/ProcObj.h
+        include/Torus.h
         include/WindowParams.h
         ui/MainWindow.ui
         shaders/PBRFragment.glsl

@@ -59,6 +59,8 @@ std::vector<float> Constraints::calRestLengths(std::vector<ngl::Vec3> &m_currPos
     }
     return m_restLengths;
 }
+
+
 void Constraints::solveConstraints( std::vector<float>restLengths, float subDT, std::vector<float> &m_invMass, std::vector<ngl::Vec3> &m_currPos)
 {
     auto subDT2 =  subDT *  subDT;

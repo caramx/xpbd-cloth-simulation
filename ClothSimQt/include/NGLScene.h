@@ -66,6 +66,9 @@ public slots:
     void windCheck(bool ticked);
     void windStrengthValue(int value);
     void callReset();
+    void objSelection(int);
+    void getWindDir(ngl::Vec3 value);
+    void getObjStatus(bool noObj);
     void updatePBR(double currentRoughness, double currentMetallic, double currentColorR, double currentColorG, double currentColorB);
 
 signals:
@@ -124,10 +127,11 @@ private:
     ngl::Vec3 m_clothAlbedo{0.7f, 0.0f, 0.7f};
     float m_clothRoughness= 0.4;
     float m_clothMetallic=0.5;
-
     GLuint m_ebo;
-    float m_radius= 5;
+    float m_radius= 6;
     ngl::Vec3 m_objPos{0.0f, 20.0f, 0.0f};
+    std::string m_obj= "SPHERE";
+    bool m_noObj = false;
 
     bool m_simulateTrue = false;
     bool m_animate = true;

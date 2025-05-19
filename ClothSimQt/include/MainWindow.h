@@ -21,6 +21,7 @@ public:
 
 private slots:
     void getPBR(double value);
+    void gatherWindDir(int);
 
 private:
     Ui::MainWindow *m_ui;
