@@ -20,14 +20,6 @@ Another solution was collision prediction and velocity based correction. This id
 
 https://carmencincotti.com/2022-11-21/cloth-self-collisions/ This article by Carmen Cincotti again utilises Mullers XPBD logic, however was useful explaining it in more descriptive steps. For example the  photos below shows he explains dcoll​=min(2rp​,drest​) to avoid a jerky simulation.
 
-Problem= Curling sides of cloth
-solution- passing between classes not taking into conserdation i added +1 to numPrticles.
-![Screenshot from 2025-05-20 22-30-43](https://github.com/user-attachments/assets/0edd22bd-e740-4ddc-93b2-144e1abed5e4)
-
-
-Problem=
-0.01 cloth thickness 
-
 
 ![image](https://github.com/user-attachments/assets/8ae40c8b-cc44-40a7-9581-1bce57998287)
 ![image](https://github.com/user-attachments/assets/125f9cb3-f207-4ca8-815b-7e39513d4126)
@@ -84,8 +76,20 @@ The notes below show my research and understanding as well as algorithm ideas.
 ![IMG_1809](https://github.com/user-attachments/assets/5677351a-b282-47a5-b0d2-cc13e2ee15c3)
 ![IMG_1808](https://github.com/user-attachments/assets/4846701a-0f98-43fd-b04d-643658a8f276)
 
+##### Problems
+Curling sides of cloth
+solution- passing between classes not taking into conserdation i added +1 to numPrticles.
+![Screenshot from 2025-05-20 14-27-44](https://github.com/user-attachments/assets/3f3d8982-138a-4dbf-abdc-52b3ddd4e0e2)
+
+
+0.01 cloth thickness 
+![Screenshot from 2025-05-20 22-30-43](https://github.com/user-attachments/assets/0edd22bd-e740-4ddc-93b2-144e1abed5e4)
+
+![Screenshot from 2025-05-20 22-39-54](https://github.com/user-attachments/assets/661ba7b0-4cdf-4f84-91ca-86db0f7ce29d)
+
+
 ##### Code evolution
-Problems, solution evolution due to Qt buttons signals and slots
+solution evolution due to Qt buttons signals and slots
 
 the addition of Qt UI window to my code massively altered my workflow and also code design. Being able to see parameter value impact in real time sped up error handling. In the example above of discovering my cloth-cloth collisions was being limited by my small cloth thickness value, being able to add this button and see what value was suitable was very helpful. Therefore, in reflection I would set up my UI controls and slots a lot sooner in my to reduce code alterations and help with undertsanding parameter changes. 
 
