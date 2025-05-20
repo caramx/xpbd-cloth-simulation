@@ -6,8 +6,12 @@ Marks will be awarded for clarity of research and use of images / algorithms. As
 
 ## Cloth Simulation
 
-### Initial research
-In my research for constructing a cloth simulation, I will be using the observations of Matthias Müller as my mathematical base. I therefore plan to design my code using extended positon based dynamics (XPBD, substepping, and spatial hashing). 
+### Research
+In my research for constructing a cloth simulation, the most valuable were the findings of Matthias Müller examining Extended Position Based Dynamics (XPBD) and make up my mathematical base and were therefore influential in my code design and strutcure. He highlighted drawbacks of Force, Impulse and Positon Based Dynamics and presenting XPBD as a more successful method with the implemetnation of compliance and scaling by the timestep. 
+
+
+substepping, and spatial hashing
+
 I will also enforce a maximal velocity to prevent missing collisions 
 #### Design Consideration
 
@@ -19,7 +23,7 @@ w= inverse mass
 
 α=dt^2 / compliance​
 
-Positon Correction 
+
 I will perform this by scaling the correction direction vector by the overlap amount of its neighbour, and then move both particles half the amount in opposite directions. 
 
 The notes below show my research and understanding as well as algorithm ideas. 
@@ -40,3 +44,168 @@ Making my GUI using Qt creator:
 ![Screenshot from 2025-05-14 16-32-03](https://github.com/user-attachments/assets/1a38033d-0ccf-4c44-9212-979cfb0d043a)
 
 Reflection 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
