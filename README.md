@@ -1,7 +1,4 @@
 [![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/hhQzWvz6)
-Marks will be awarded for clarity of research and use of images / algorithms. As software design is an iterative process it is expected that the actual program will have evolved, and this process should be reflected on in the project report. Marks will be awarded for good use of C++, data structure design and documentation of the code with respect to and algorithms and techniques used. 
-
-
 
 # Cara Mannix CFGAA Assignment
 >s5625592
@@ -20,11 +17,23 @@ http://www.cs.cmu.edu/~baraff/papers/sig98.pdf offers cloth - cloth collision se
 
 Another solution was collision prediction and velocity based correction. This idea resolves around a 'timejump', working out collisions that will occur and going back changing magnitudes and velocities to ensure they do not, but this was underlined as very time consuming.
 
-https://carmencincotti.com/2022-11-21/cloth-self-collisions/ This article again utilises Mullers XPBD logic, however was useful explaining it in more descriptive steps. For example below shows he explains dcoll​=min(2rp​,drest​) to avoid a jerky simulation.
+https://carmencincotti.com/2022-11-21/cloth-self-collisions/ This article by Carmen Cincotti again utilises Mullers XPBD logic, however was useful explaining it in more descriptive steps. For example the  photos below shows he explains dcoll​=min(2rp​,drest​) to avoid a jerky simulation.
 
 ![image](https://github.com/user-attachments/assets/8ae40c8b-cc44-40a7-9581-1bce57998287)
-![image](https://github.com/user-attachments/assets/2d2e6475-041d-482e-ae12-ef3bf6f173fe)
+![image](https://github.com/user-attachments/assets/125f9cb3-f207-4ca8-815b-7e39513d4126)
 
+Furthermore, he provides psuedocode for the Verlet Integration of each particle to calculate velocities. 
+
+v1​=(x1​−p1​)/h
+v2​=(x2​−p2​)/h
+
+vavg​=(v1​−v2​)/2
+
+Δv1​=vavg​−v1​
+Δv2​=vavg​−v2
+
+x1​←x1​+(d∗Δv1​)∗h
+x2​←x2​+(d∗Δv2​)∗h
 
 substepping, and spatial hashing
 
