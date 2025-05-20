@@ -7,8 +7,9 @@ Marks will be awarded for clarity of research and use of images / algorithms. As
 ## Cloth Simulation
 
 ### Research
-In my research for constructing a cloth simulation, the most valuable were the findings of Matthias Müller examining Extended Position Based Dynamics (XPBD) and make up my mathematical base and were therefore influential in my code design and strutcure. He highlighted drawbacks of Force, Impulse and Positon Based Dynamics and presenting XPBD as a more successful method with the implemetnation of compliance and scaling by the timestep. 
+In my research for constructing a cloth simulation, the most valuable were the findings of Matthias Müller examining Extended Position Based Dynamics (XPBD) and self-collision methods. These make up my mathematical base and were therefore influential in my code design and strutcure. He highlighted drawbacks of Force, Impulse and Positon Based Dynamics and presenting XPBD as a more successful method with the implemetnation of compliance and scaling by the timestep. 
 
+Matthew Fisher affers very similar research, his theory he was crucial to some error solving, where my cloth intersected with my objects and itself despite me applying what appeared to be correct equations. His anaolgy describing cloth-cloth collisions expaining 'we can set the radius of a marble larger than the distance between two vertices', something I was not was allowed aware could occur. Making my m_clothThickness larger than m_spacing/2 dractically reduced self and object intersections
 
 substepping, and spatial hashing
 
@@ -35,9 +36,9 @@ The notes below show my research and understanding as well as algorithm ideas.
 ![IMG_1808](https://github.com/user-attachments/assets/4846701a-0f98-43fd-b04d-643658a8f276)
 
 ##### Code evolution
-Problems, solution evolution due to Qt buttons signaals and slots
+Problems, solution evolution due to Qt buttons signals and slots
 
-
+the addition of Qt UI window to my code massively altered my workflow and also code design. Being able to see parameter value impact in real time sped up error handling. In the example above of discovering my cloth-cloth collisions was being limited by my small cloth thickness value, being able to add this button and see what value was suitable was very helpful. Therefore, in reflection I would set up my UI controls and slots a lot sooner in my to reduce code alterations and help with undertsanding parameter changes. 
 
 Making my GUI using Qt creator:
 
