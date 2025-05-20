@@ -22,11 +22,12 @@ https://carmencincotti.com/2022-11-21/cloth-self-collisions/ This article by Car
 
 Problem= Curling sides of cloth
 solution- passing between classes not taking into conserdation i added +1 to numPrticles.
-![Screenshot from 2025-05-20 14-27-44](https://github.com/user-attachments/assets/ca15af98-b34f-40c8-b68f-4db8c6eb194a)
+![Screenshot from 2025-05-20 22-30-43](https://github.com/user-attachments/assets/0edd22bd-e740-4ddc-93b2-144e1abed5e4)
+
 
 Problem=
 0.01 cloth thickness 
-![Screenshot from 2025-05-20 22-33-14](https://github.com/user-attachments/assets/5bdfd2c0-de9a-4905-b83e-061e529f3f26)
+
 
 ![image](https://github.com/user-attachments/assets/8ae40c8b-cc44-40a7-9581-1bce57998287)
 ![image](https://github.com/user-attachments/assets/125f9cb3-f207-4ca8-815b-7e39513d4126)
