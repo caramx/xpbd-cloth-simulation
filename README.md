@@ -20,7 +20,10 @@ http://www.cs.cmu.edu/~baraff/papers/sig98.pdf offers cloth - cloth collision se
 
 Another solution was collision prediction and velocity based correction. This idea resolves around a 'timejump', working out collisions that will occur and going back changing magnitudes and velocities to ensure they do not, but this was underlined as very time consuming.
 
-https://carmencincotti.com/2022-11-21/cloth-self-collisions/ This article again utilises Mullers XPBD logic, however was useful explaining it in more descriptive steps. 
+https://carmencincotti.com/2022-11-21/cloth-self-collisions/ This article again utilises Mullers XPBD logic, however was useful explaining it in more descriptive steps. For example below shows he explains dcoll​=min(2rp​,drest​) to avoid a jerky simulation.
+
+![image](https://github.com/user-attachments/assets/8ae40c8b-cc44-40a7-9581-1bce57998287)
+![image](https://github.com/user-attachments/assets/2d2e6475-041d-482e-ae12-ef3bf6f173fe)
 
 
 substepping, and spatial hashing
