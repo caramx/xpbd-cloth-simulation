@@ -11,10 +11,10 @@ class Constraints
 
 {
 public:
-    Constraints(size_t m_numParticles, size_t m_numX, size_t m_numY);
+    Constraints(size_t _numParticles, size_t _numX, size_t _numY);
     void makeConstraintPairs();
-    std::vector<float> calRestLengths( std::vector<ngl::Vec3> & m_currPos );
-    void solveConstraints( std::vector<float>restLengths, float subDT, std::vector<float> &m_invMass, std::vector<ngl::Vec3> &m_currPos);
+    void calRestLengths( std::vector<ngl::Vec3> & _currPos );
+    std::vector<ngl::Vec3> solveConstraints( float _subDT, std::vector<float> &m_invMass, std::vector<ngl::Vec3> &m_currPos);
     std::vector<int>offsets;
 
 private:

@@ -68,7 +68,7 @@ private :
    // std::vector<int> m_triAdjIds;
     std::vector<float>m_restLengths;
     std::vector<std::array<ngl::Vec3, 3>>m_torusTriangles;
-    float m_clothThickness=0.2f; //particle radius
+    float m_clothThickness=0.25f; //particle radius
     bool m_hanging =false;
     bool m_windTrue = false;
     int m_windStrength=1;

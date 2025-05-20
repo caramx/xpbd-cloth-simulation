@@ -66,7 +66,7 @@ std::vector<std::array<Vec3, 3>> Torus::createTorus(std::string_view _name, Real
     std::unique_ptr< Real[] > uv(new Real[2 * _nSides * _nRings * 2]);
 
     dpsi = 2.0f * static_cast< Real >(M_PI) / (_nRings - 1);
-    dphi = 2.0f * static_cast< Real >(M_PI) / (_nSides - 1);
+    dphi = -2.0f * static_cast< Real >(M_PI) / (_nSides - 1);
     psi = 0.0f;
     Real uStep = 1.0f / _nRings;
     Real vStep = 1.0f / _nSides;
@@ -190,33 +190,26 @@ std::vector<std::array<Vec3, 3>> Torus::createTorus(std::string_view _name, Real
     std::vector<std::array<Vec3, 3>> m_torusTriangles;
     ngl::Transformation m_torusTriTransform;
 
-    m_torusTriTransform.setRotation(90.0f, 0.0f, 0.0f);
-    m_torusTriTransform.setPosition(0.0f, 10.0f,0.0f);
+    m_torusTriTransform.setRotation(0.0f, 0.0f, 0.0f);
+    m_torusTriTransform.setPosition(0.0f, 0.0f,0.0f);
 
     ngl::Mat4 transformMatrix = m_torusTriTransform.getMatrix();
 
 
-    for (size_t i = 0; i < data.size(); i += 6)
+    for (size_t i = 0; i < data.size(); i += 3)
     {
+
+        //rings
         Vec3 v0(data[i].x, data[i].y, data[i].z);
         Vec3 v1(data[i + 1].x, data[i + 1].y, data[i + 1].z);
         Vec3 v2(data[i + 2].x, data[i + 2].y, data[i + 2].z);
-        Vec3 v3(data[i + 3].x, data[i + 3].y, data[i + 3].z);
-        Vec3 v4(data[i + 4].x, data[i + 4].y, data[i + 4].z);
-        Vec3 v5(data[i + 5].x, data[i + 5].y, data[i + 5].z);
 
         v0 = transformMatrix * v0;
         v1 = transformMatrix * v1;
         v2 = transformMatrix * v2;
-        v3 = transformMatrix * v3;
-        v4 = transformMatrix * v4;
-        v5 = transformMatrix * v5;
+        m_torusTriangles.push_back({v0, v2, v1});
 
-        m_torusTriangles.push_back({v0, v1, v2});
-        m_torusTriangles.push_back({v3, v4, v5});
     }
-
-
     createVAO(_name, data, GL_TRIANGLES);
     return m_torusTriangles;
 

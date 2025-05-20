@@ -92,7 +92,7 @@ void Cloth::generateMesh()
 
     //cretae hash
     m_constraints.makeConstraintPairs();
-    m_restLengths= m_constraints.calRestLengths(m_currPos);
+    m_constraints.calRestLengths(m_currPos);
 
 
     //FIND TRINAGLE INDEXES, make a function??
@@ -112,14 +112,6 @@ void Cloth::generateMesh()
             m_triIds.push_back(topRight);
             m_triIds.push_back(bottomLeft);
             m_triIds.push_back(bottomRight);
-
-            m_edgeIds.push_back(topLeft);
-            m_edgeIds.push_back(topRight);
-
-            //edgeIds.push_back(topLeft);
-            // edgeIds.push_back(bottomLeft);
-
-
         }
     }
 }
@@ -146,47 +138,23 @@ void Cloth::addRandomness()
 
 void Cloth::simulate(float _dt, size_t _numSubsteps, ngl::Vec3 & _objPos, float & _radius, bool m_noObj, std::string _obj)
 {
-
     std::cout<<"weight " << m_clothThickness <<"\n";
     ngl::Vec3 const gravity(0.0f, -9.81f, 0.0f);
     auto subDT =_dt / _numSubsteps;
-    auto maxVel = 0.2 * m_clothThickness / subDT;  //bigger thickness bigger maxVel
+    auto maxVelocity = 0.2 * m_clothThickness / subDT;  //bigger thickness bigger maxVel
 
     //createspatialhash
     m_hash.buildHash(m_currPos);
-    auto maxDist= maxVel * subDT;
+    auto maxDist= maxVelocity * _dt;
     std::tie(m_pFirstAdjId, m_pAdjIds) = m_hash.queryAll(maxDist, m_currPos);
-
-    std::fill(m_invMass.begin(), m_invMass.end(), 1.0f);
 
     //per substep & per p
     for (auto step = 0; step < _numSubsteps; ++step)
     {
-
-
         //calWindForce
         if(m_windTrue)
         {
             calWindForce();
-        }
-
-        if(m_hanging)
-        {
-
-
-            int row = m_numY + 1;  // Number of particles per row
-
-            int farLeftIndex = 0;
-            int farRightIndex = (m_numX) * row;
-            int frontRightIndex = (m_numX) * row + m_numY;            // First particle (top-left corner)
-            int frontLeftIndex = m_numX;
-            //std::
-            m_invMass[farLeftIndex]= 0.0f;
-            m_invMass[farRightIndex] = 0.0f;
-            m_vel[farLeftIndex].set( 0.0f, 0.0f, 0.0f);
-            m_vel[farRightIndex].set( 0.0f, 0.0f, 0.0f);
-
-
         }
 
         for (auto p = 0; p < m_numParticles; ++p)
@@ -200,6 +168,7 @@ void Cloth::simulate(float _dt, size_t _numSubsteps, ngl::Vec3 & _objPos, float 
                 }
 
                 auto c_vel= m_vel[p].length();
+                auto maxVel =  0.2 * m_clothThickness / subDT;
                 if(c_vel>maxVel)
                 {
                     m_vel[p] *= maxVel/ c_vel;  // maxVel/c_vel are scalar speeds and make up fatctor to scale
@@ -207,13 +176,10 @@ void Cloth::simulate(float _dt, size_t _numSubsteps, ngl::Vec3 & _objPos, float 
             }
             m_prevPos[p] = m_currPos[p];
             m_currPos[p] += m_vel[p] * subDT;
-            //for p in particles...
             groundCollisions(p);
         }
-        //otuisde as for c in numconstriants
-        //make and
 
-        m_constraints.solveConstraints(m_restLengths, subDT, m_invMass, m_currPos);
+        m_currPos = m_constraints.solveConstraints(subDT, m_invMass, m_currPos);
         solveCollisions();
         if (m_noObj==false)
         {
@@ -223,10 +189,8 @@ void Cloth::simulate(float _dt, size_t _numSubsteps, ngl::Vec3 & _objPos, float 
         //update velocities
         for(auto p= 0; p < m_numParticles; ++p)
         {
-            if (m_invMass[p]>0)
-            {
-                m_vel[p]= (m_currPos[p]- m_prevPos[p])/ subDT;
-            }
+            if (m_invMass[p] == 0.0f) continue;
+            m_vel[p]= (m_currPos[p]- m_prevPos[p])/ subDT;
         }
 
     }
@@ -252,55 +216,61 @@ void Cloth::groundCollisions(int _p)
 void Cloth::solveCollisions()
 {
     auto thickness2= m_clothThickness * m_clothThickness;
-    auto minDist= m_clothThickness;
+
 
     for (auto p0 = 0; p0 < m_numParticles; ++p0)
     {
-        if (m_invMass[p0]>0)
+        if (m_invMass[p0] == 0.0f) continue;
+
+        auto first = m_pFirstAdjId[p0];
+        auto last = m_pFirstAdjId[p0+1];
+        for (auto i = first; i < last; ++i)
         {
-            auto first = m_pFirstAdjId[p0];
-            auto last = m_pFirstAdjId[p0+1];
-            for (auto i = first; i < last; ++i)
+            auto p1= m_pAdjIds[i];
+            if (m_invMass[p1] == 0.0f) continue;
+
+            auto posDiff = m_currPos[p1] - m_currPos[p0];
+            auto dist = posDiff.length();
+            auto dist2 = dist * dist;
+
+            if(dist2>thickness2 || dist2 == 0.0) continue;
+
+
+            auto restDiff= m_restPos[p0]- m_restPos[p1];
+            auto restDist= restDiff.length();
+            auto restDist2= restDist* restDist;
+            auto minDist= m_clothThickness;
+
+            if(dist2> restDist2) continue;
+
+            if (restDist2<thickness2)
             {
-                auto p1= m_pAdjIds[i];
-                if(m_invMass[p1]>0)
-                {
-                    auto posDiff = m_currPos[p1] - m_currPos[p0];
-                    auto dist = posDiff.length();
-                    auto dist2 = dist * dist;
-                    if(dist2>thickness2 || dist2 != 0.0)
-                    {
-                        auto restDiff= m_restPos[p0]- m_restPos[p1];
-                        auto restDist= restDiff.length();
-                        auto restDist2= restDist* restDist;
-                        if (restDist2<thickness2)
-                        {
-                            minDist = restDist;
-                        }
-                    }
-
-                    //pos correction
-                    auto scaleF= (minDist- dist)/dist;
-                    m_currPos[p0] -= posDiff * scaleF * 0.5f;
-                    m_currPos[p1] += posDiff * scaleF * 0.5f;
-
-                    //vel corr
-                    auto velDiffp0 = m_currPos[p0] - m_prevPos[p0];
-                    auto velDiffp1 = m_currPos[p1] - m_prevPos[p1];
-
-                    //avg vel
-                    auto velAvg= (velDiffp0 + velDiffp1)* 0.5f;
-
-                    //corr vel
-                    auto corrVec0= velAvg - velDiffp0;
-                    auto corrVec1= velAvg - velDiffp1;
-
-                    //friction?
-                    auto friction= 0.5f;
-                    m_currPos[p0] += corrVec0 * friction;
-                    m_currPos[p1] += corrVec1 * friction;
-                }
+                minDist = restDist;
             }
+
+
+            //pos correction
+            auto scaleF= (minDist- dist)/dist;
+            m_currPos[p0] -= posDiff * scaleF * 0.5f;
+            m_currPos[p1] += posDiff * scaleF * 0.5f;
+
+            //vel corr
+            auto velDiffp0 = m_currPos[p0] - m_prevPos[p0];
+            auto velDiffp1 = m_currPos[p1] - m_prevPos[p1];
+
+            //avg vel
+            auto velAvg= (velDiffp0 + velDiffp1)* 0.5f;
+
+            //corr vel
+            auto corrVec0= velAvg - velDiffp0;
+            auto corrVec1= velAvg - velDiffp1;
+
+            //friction?
+            auto friction= 0.2f;
+            m_currPos[p0] += corrVec0 * friction;
+            m_currPos[p1] += corrVec1 * friction;
+
+
         }
 
 
@@ -588,8 +558,20 @@ void Cloth::setHanging(bool ticked)
     if (ticked)
     {
         m_hanging= true;
+        int row = m_numY + 1;
+        int farLeftIndex = 0;
+        int farRightIndex = (m_numX) * row;
+        //std::
+        m_invMass[farLeftIndex]= 0.0f;
+        m_invMass[farRightIndex] = 0.0f;
+        m_vel[farLeftIndex].set( 0.0f, 0.0f, 0.0f);
+        m_vel[farRightIndex].set( 0.0f, 0.0f, 0.0f);
     }
-    else m_hanging =false;
+    else
+    {
+        m_hanging =false;
+        std::fill(m_invMass.begin(), m_invMass.end(), 1.0f);
+    }
 }
 
 void Cloth::getTriangles(std::vector<std::array<ngl::Vec3, 3>>& torusTriangles )
