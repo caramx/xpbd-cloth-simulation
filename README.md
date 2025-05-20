@@ -1,13 +1,17 @@
 [![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/hhQzWvz6)
 Marks will be awarded for clarity of research and use of images / algorithms. As software design is an iterative process it is expected that the actual program will have evolved, and this process should be reflected on in the project report. Marks will be awarded for good use of C++, data structure design and documentation of the code with respect to and algorithms and techniques used. 
 
+> References [Müller on Cloth Self-Collisions](https://matthias-research.github.io/pages/tenMinutePhysics/15-selfCollision.pdf) [Müller on XPBD](https://matthias-research.github.io/pages/tenMinutePhysics/09-xpbd.pdf)
+
+
 # Cara Mannix CFGAA Assignment
 >s5625592
 
 ## Cloth Simulation
 
 ### Research
-In my research for constructing a cloth simulation, the most valuable were the findings of Matthias Müller examining Extended Position Based Dynamics (XPBD) and self-collision methods. These make up my mathematical base and were therefore influential in my code design and strutcure. He highlighted drawbacks of Force, Impulse and Positon Based Dynamics and presenting XPBD as a more successful method with the implementation of compliance and scaling by the timestep. 
+In my research for constructing a cloth simulation, the most valuable were the findings of Matthias Müller 
+examining Extended Position Based Dynamics (XPBD) and self-collision methods. These make up my mathematical base and were therefore influential in my code design and strutcure. He highlighted drawbacks of Force, Impulse and Positon Based Dynamics and presenting XPBD as a more successful method with the implementation of compliance and scaling by the timestep. 
 
 Matthew Fisher offers very similar research, such as  applying 'maximal stretch'  his theory he was crucial to some error solving, where my cloth intersected with my objects and itself despite me applying what appeared to be correct equations. His anaolgy describing cloth-cloth collisions expaining 'we can set the radius of a marble larger than the distance between two vertices', something I was not was allowed aware could occur. Making my m_clothThickness larger than m_spacing/2 dractically reduced self and object intersections
 
@@ -47,7 +51,7 @@ w represents inverse mass
 
 4. Velocities are updated after constraints adjust positions
 
-I will perform this by scaling the correction direction vector by the overlap amount of its neighbour, and then move both particles half the amount in opposite directions. 
+HASHING https://matthias-research.github.io/pages/tenMinutePhysics/11-hashing.pdf
 
 The notes below show my research and understanding as well as algorithm ideas. 
 
@@ -63,8 +67,6 @@ Problems, solution evolution due to Qt buttons signals and slots
 the addition of Qt UI window to my code massively altered my workflow and also code design. Being able to see parameter value impact in real time sped up error handling. In the example above of discovering my cloth-cloth collisions was being limited by my small cloth thickness value, being able to add this button and see what value was suitable was very helpful. Therefore, in reflection I would set up my UI controls and slots a lot sooner in my to reduce code alterations and help with undertsanding parameter changes. 
 
 Making my GUI using Qt creator:
-
-![Screenshot from 2025-05-14 16-32-03](https://github.com/user-attachments/assets/1a38033d-0ccf-4c44-9212-979cfb0d043a)
 
 Reflection 
 
