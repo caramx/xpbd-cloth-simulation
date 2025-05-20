@@ -9,7 +9,14 @@ Marks will be awarded for clarity of research and use of images / algorithms. As
 ### Research
 In my research for constructing a cloth simulation, the most valuable were the findings of Matthias Müller examining Extended Position Based Dynamics (XPBD) and self-collision methods. These make up my mathematical base and were therefore influential in my code design and strutcure. He highlighted drawbacks of Force, Impulse and Positon Based Dynamics and presenting XPBD as a more successful method with the implemetnation of compliance and scaling by the timestep. 
 
-Matthew Fisher affers very similar research, his theory he was crucial to some error solving, where my cloth intersected with my objects and itself despite me applying what appeared to be correct equations. His anaolgy describing cloth-cloth collisions expaining 'we can set the radius of a marble larger than the distance between two vertices', something I was not was allowed aware could occur. Making my m_clothThickness larger than m_spacing/2 dractically reduced self and object intersections
+Matthew Fisher offers very similar research, such as  applying 'maximal stretch'  his theory he was crucial to some error solving, where my cloth intersected with my objects and itself despite me applying what appeared to be correct equations. His anaolgy describing cloth-cloth collisions expaining 'we can set the radius of a marble larger than the distance between two vertices', something I was not was allowed aware could occur. Making my m_clothThickness larger than m_spacing/2 dractically reduced self and object intersections
+
+http://www.cs.cmu.edu/~baraff/papers/sig98.pdf offers cloth - cloth collision seperation solution of applying repulsive forces to the vertices of two cloth areas 'too close'. Matthias amd Mtthew agree to move particles directly opposed to force integration, resolving constraints in position space opposed to velocities, accelerations and forces.
+
+Another solution was collision prediction and velocity based correction. This idea resolves around a 'timejump', working out collisions that will occur and going back changing magnitudes and velocities to ensure they do not, but this was underlined as very time consuming.
+
+https://carmencincotti.com/2022-11-21/cloth-self-collisions/ This article again utilises Mullers XPBD logic, however was useful explaining it in more descriptive steps. 
+
 
 substepping, and spatial hashing
 
@@ -18,6 +25,10 @@ I will also enforce a maximal velocity to prevent missing collisions
 
 #### Key formula and algorithms
 
+
+λ -  Lagrange multiplier for this step
+
+αlpha =dt^2 / compliance   ( represented in my code as: 'auto alpha = m_complianceArr[i] / subDT2;')
 XPBD correction scalar s=-C / w+α
 
 w= inverse mass 
