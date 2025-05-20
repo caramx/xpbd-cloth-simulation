@@ -13,6 +13,7 @@ examining Extended Position Based Dynamics (XPBD) and self-collision methods. Th
 
 Matthew Fisher offers very similar research, such as  applying 'maximal stretch'  his theory he was crucial to some error solving, where my cloth intersected with my objects and itself despite me applying what appeared to be correct equations. His anaolgy describing cloth-cloth collisions expaining 'we can set the radius of a marble larger than the distance between two vertices', something I was not was allowed aware could occur. Making my m_clothThickness larger than m_spacing/2 dractically reduced self and object intersections
 
+> Reference [Matthew Fisher on Cloth Collisions]( https://graphics.stanford.edu/~mdfisher/cloth.html)
 
 http://www.cs.cmu.edu/~baraff/papers/sig98.pdf offers cloth - cloth collision seperation solution of applying repulsive forces to the vertices of two cloth areas 'too close'. Matthias amd Mtthew agree to move particles directly opposed to force integration, resolving constraints in position space opposed to velocities, accelerations and forces.
 
@@ -40,7 +41,10 @@ x2​←x2​+(d∗Δv2​)∗h
 substepping, and spatial hashing
 
 I will also enforce a maximal velocity to prevent missing collisions 
+
 #### Design Consideration
+
+hjg
 
 #### Key formula and algorithms
 
@@ -71,12 +75,11 @@ HASHING https://matthias-research.github.io/pages/tenMinutePhysics/11-hashing.pd
 The notes below show my research and understanding as well as algorithm ideas. 
 
 ![IMG_1812](https://github.com/user-attachments/assets/0ca57671-70b3-4c1c-afa9-c36b08407a69)
-![IMG_1811](https://github.com/user-attachments/assets/3e5027ff-2396-4ddc-83fa-92efa0883907)
 ![IMG_1810](https://github.com/user-attachments/assets/3a5a24fd-7743-463d-9a8d-f7ea032efeaa)
 ![IMG_1809](https://github.com/user-attachments/assets/5677351a-b282-47a5-b0d2-cc13e2ee15c3)
-![IMG_1808](https://github.com/user-attachments/assets/4846701a-0f98-43fd-b04d-643658a8f276)
 
 ##### Problems
+
 Curling sides of cloth
 solution- passing between classes not taking into conserdation i added +1 to numPrticles.
 ![Screenshot from 2025-05-20 14-27-44](https://github.com/user-attachments/assets/3f3d8982-138a-4dbf-abdc-52b3ddd4e0e2)
@@ -89,15 +92,14 @@ solution- passing between classes not taking into conserdation i added +1 to num
 
 
 ##### Code evolution
-solution evolution due to Qt buttons signals and slots
 
-the addition of Qt UI window to my code massively altered my workflow and also code design. Being able to see parameter value impact in real time sped up error handling. In the example above of discovering my cloth-cloth collisions was being limited by my small cloth thickness value, being able to add this button and see what value was suitable was very helpful. Therefore, in reflection I would set up my UI controls and slots a lot sooner in my to reduce code alterations and help with undertsanding parameter changes. 
+My code began with creating Cloth class, where I simply implemented a grid of GL_TRIANGLES falling to gravity and updating - and had to then created ground collisions.  ran into inital problem where my cloth moved as one entire rectangle, and then it moved only on the X and Y axis in a sway motion. Hash and Constraints classes Evolution due to Qt buttons signals and slots
 
 Making my GUI using Qt creator:
 
 Reflection 
 
-
+As my first C++, OpenGL and Qt project there are many aspects i am very happy with. Especially visually the real time implementation and toggling of wind direction, strength and hanging of the cloth. However, there are a few things id improve in my work flow and also in my outcome. The addition of Qt UI window to my code massively altered my workflow and also code design. Being able to see parameter value impact in real time sped up error handling. In the example above of discovering my cloth-cloth collisions was being limited by my small cloth thickness value, being able to add this button and see what value was suitable was very helpful. Therefore, in reflection I would set up my UI controls and slots a lot sooner in my to reduce code alterations and help with understanding parameter changes.
 
 
 
