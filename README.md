@@ -13,11 +13,20 @@ examining Extended Position Based Dynamics (XPBD) and self-collision methods. Th
 
 Matthew Fisher offers very similar research, such as  applying 'maximal stretch'  his theory he was crucial to some error solving, where my cloth intersected with my objects and itself despite me applying what appeared to be correct equations. His anaolgy describing cloth-cloth collisions expaining 'we can set the radius of a marble larger than the distance between two vertices', something I was not was allowed aware could occur. Making my m_clothThickness larger than m_spacing/2 dractically reduced self and object intersections
 
+
 http://www.cs.cmu.edu/~baraff/papers/sig98.pdf offers cloth - cloth collision seperation solution of applying repulsive forces to the vertices of two cloth areas 'too close'. Matthias amd Mtthew agree to move particles directly opposed to force integration, resolving constraints in position space opposed to velocities, accelerations and forces.
 
 Another solution was collision prediction and velocity based correction. This idea resolves around a 'timejump', working out collisions that will occur and going back changing magnitudes and velocities to ensure they do not, but this was underlined as very time consuming.
 
 https://carmencincotti.com/2022-11-21/cloth-self-collisions/ This article by Carmen Cincotti again utilises Mullers XPBD logic, however was useful explaining it in more descriptive steps. For example the  photos below shows he explains dcoll​=min(2rp​,drest​) to avoid a jerky simulation.
+
+Problem= Curling sides of cloth
+solution- passing between classes not taking into conserdation i added +1 to numPrticles.
+![Screenshot from 2025-05-20 14-27-44](https://github.com/user-attachments/assets/ca15af98-b34f-40c8-b68f-4db8c6eb194a)
+
+Problem=
+0.01 cloth thickness 
+![Screenshot from 2025-05-20 22-33-14](https://github.com/user-attachments/assets/5bdfd2c0-de9a-4905-b83e-061e529f3f26)
 
 ![image](https://github.com/user-attachments/assets/8ae40c8b-cc44-40a7-9581-1bce57998287)
 ![image](https://github.com/user-attachments/assets/125f9cb3-f207-4ca8-815b-7e39513d4126)
