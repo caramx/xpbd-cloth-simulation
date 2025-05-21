@@ -142,9 +142,9 @@ Key concept consist of generating a wind force and projecting it onto the direct
 As explained previously a low cloth thickness ccaused lots of self collisions, while increasing thickness helped, it didn completely remove all 'flickers' of mesh. Furthermor it slowed down the framerate, so this is an improvement to look at further.
 
 - Torus Collisons
-I replicated NGL VAOPrimatives function to create the Torus VAO, adapting it to include functionality of storing triangle geometry of the torus on the CPU side, in `m_torusTrinagles`, using this for collison detection. 
+I replicated the NGL::VAOPrimitives function to create the Torus VAO, adapting it to also store the torus's triangle geometry on the CPU side in m_torusTriangles, which I use for collision detection.
 
-Initally tried a per triangle collision detection which was too slow so I attempted to use my original infratsucure creating a new hash instance to create and hold hashing data for the torus collisions. Some interaction did occur initally, the cloth seeming to and bulbe in random places, however experimenting with solutions was not yet successful so I have removed it from the run time.
+Initially, I attempted per-triangle collision detection, but it was too slow. To improve performance, I reused my existing infrastructure by creating a new spatial hash instance to hold collision data for the torus. While some interaction occurred, the cloth appeared to stick and bulge in random places on the torus . None of the solutions I experimented with were fully successful. I therefore have removed this from the runtime for now.
     
     `std::vector<std::array<Vec3, 3>> m_torusTriangles;
     ngl::Transformation m_torusTriTransform;
@@ -167,9 +167,6 @@ Initally tried a per triangle collision detection which was too slow so I attemp
 ##### Code evolution
 
 [Screencast from 21-05-25 01:53:45.webm](https://github.com/user-attachments/assets/840366f0-7e12-46a2-b687-1eeee6b83226)
-
-[Screencast from 21-05-25 01:54:24.webm](https://github.com/user-attachments/assets/564efd35-04cd-4551-a90c-ec65c514ff0d)
-
 [Screencast from 21-05-25 01:55:44.webm](https://github.com/user-attachments/assets/282989d6-870b-4db7-94ed-c716cf0c1828)
 [Screencast from 21-05-25 01:48:47.webm](https://github.com/user-attachments/assets/f3618d8a-7683-45e0-8cc7-082bf9e60893)
 
