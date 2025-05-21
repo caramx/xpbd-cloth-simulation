@@ -46,13 +46,20 @@ x2​←x2​+(d∗Δv2​)∗h
 #### Design and Code Structure
 
 My Classes are:
-Cloth:
-Constraints:
-Hash:
-MainWindow:
-Torus:
-NGLScene:
-NGLSCeneMouseControls:
+
+`Cloth:` Manages mesh initilisation, implements physics and handles collision 
+
+`Constraints:` Builds constraints between verticies and solves constraints on run time
+
+`Hash:`Builds a spatial Hash to enable efficient neighbour searching 
+
+`MainWindow:` Manages the Qt GUI and connects UI elements to simulation and rendering functions
+
+`Torus:`
+
+`NGLScene:`
+
+`NGLSCeneMouseControls:`
 
 #### Key formula and algorithms
 
