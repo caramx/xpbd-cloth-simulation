@@ -106,24 +106,14 @@ Approach:
 ---
 ##### Applying Wind
 
-Aerodynamic forces
-Here's a grammatically corrected version of your paragraph:
-
-
-
 Aerodynamic Forces
 
 The equation below is the quadratic drag force model that my wind function is based on. I implemented a simplified version of this, omitting the drag coefficient `Cd` and air density `ρ`. Despite these omissions, the wind still produces believable visuals.
 
----
-
-Let me know if you'd like to make it more formal or technical.
-
-
 ![20250521_031041000_iOS](https://github.com/user-attachments/assets/2d4661a8-1a63-4481-903f-12cf43b3d9d9)
 
 
-To add wind to my cloth my key concepts are to generating a wind force and projecting it onto tirnagles facing direction, the orientaion of the trimabgke and area key.
+Key concept consist of generating a wind force and projecting it onto the direction the triangle is facing. The orientation and area of the triangle therefore determines the magnitude and direction of the applied force.
 
 1. Scale wind based on cloth thickness
 2. Calulate face normals
@@ -138,6 +128,7 @@ To add wind to my cloth my key concepts are to generating a wind force and proje
    
 ![Screenshot from 2025-05-21 01-57-59](https://github.com/user-attachments/assets/ac228841-8bb3-4df7-b37f-931ed476d5dd)
 
+---
 ##### Problems
 
 - Curling sides of cloth
