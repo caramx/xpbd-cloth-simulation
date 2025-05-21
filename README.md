@@ -86,6 +86,19 @@ w represents inverse mass
 - Velocities are updated after constraints adjust positions
 
 ##### Spatial Hashing
+
+To efficiently find neighboring particles within a certain distance for collision detection, reducing the computational cost compared to a brute-force approach
+
+Approach:
+1. The spatial hash grid (m_hash) is initialized using `m_spacing` to determine cell size.
+2. Build hash every simulation step, inseting all particles into the hash grid.
+3. Then query all nearby particle pairs within maxDist and store adjacency info in m_pFirstAdjId and m_pAdjIds
+4. In Cloth solveCollisions(), use this info to iterate through these adjacency lists to resolve self-collisions between nearby particles.
+  
+> Reference [Carmen Cincotti]
+
+ https://res.cloudinary.com/dx1kpewvo/image/upload/v1666708252/2022-10-31/spatial_hash_10_nn4gqx.png
+
 > Reference [Müller on Spatial Hashin](https://matthias-research.github.io/pages/tenMinutePhysics/11-hashing.pdf)
 
 
@@ -97,29 +110,31 @@ To add wind to my cloth my key concepts are:
 
 ##### Problems
 
-Curling sides of cloth
+- Curling sides of cloth
 solution- passing between classes not taking into conserdation i added +1 to numPrticles.
 ![Screenshot from 2025-05-20 14-27-44](https://github.com/user-attachments/assets/3f3d8982-138a-4dbf-abdc-52b3ddd4e0e2)
 
-
-0.01 cloth thickness 
+- Cloth self-collisons
 ![Screenshot from 2025-05-20 22-30-43](https://github.com/user-attachments/assets/0edd22bd-e740-4ddc-93b2-144e1abed5e4)
 
 ![Screenshot from 2025-05-20 22-39-54](https://github.com/user-attachments/assets/661ba7b0-4cdf-4f84-91ca-86db0f7ce29d)
 
+- Torus Collisons
 
-## 2. Research and Background
+
 ##### Code evolution
 
 1. Grid of Particles falling to gravity
 2. Floor collisions
-3. 
+3. PBR shaders 
 4. XBPD and self collisions
 5. Object collisions
-6. Wind
+6. Qt addition
+7. Reset function and functions to enable User and UI communication
+8. Wind
+9. Hanging Cloth
+10. Wind Coontrols
    
-My code began with creating Cloth class, where I simply implemented a grid of GL_TRIANGLES falling to gravity and updating - and had to then created ground collisions. I ran into inital problem where my cloth moved as one entire rectangle, and then it moved only on the X and Y axis in a sway motion. Hash and Constraints classes 
-
 My code reached its most significant evolution with the addition of Qt buttons, signals, and slots. Most parameters are now collected in Cloth.cpp using getter and setter functions connected to the UI, or used directly in NGLScene. This changed my code design by adding a lot more small funcitons and member variables. I tried to minimise function build up using signal gather functions. For example, the getPBR() function in MainWindow.cpp gathers all the PBR parameters from the spin boxes in the UI and passes them to updatePBR(), which initializes the PBR members of the NGLScene class used in paintGL(), so not to need a funciton for each.  
 
 ##### Reflection 
@@ -137,6 +152,7 @@ My code was remodelled from the base code of Jon Macey's 'ParticleSOA', and keep
 - [ParticleSOA by Jon Macey](https://github.com/NCCA/labcode-jmacey-2/tree/main/ParticleSOA)
 - [NGL Graphics Library](http://nccastaff.bournemouth.ac.uk/jmacey/GraphicsLib/index.html)
 - [PBR shaders used VAOPrimatives by Jon Macey]( https://github.com/NCCA/VAOPrimitives/tree/main/shaders)
+ 
 
 
 
