@@ -62,7 +62,9 @@ A key concept of XPBD=
 This is represented in the solveConstraints() function as:
 
 `auto C = mag - m_restLengths[i];`
+
 `auto alpha = m_complianceArr[i] / subDT2;`
+
 `auto correctionS = -C/(alpha + w);`
 
 w represents inverse mass 
