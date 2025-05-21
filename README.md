@@ -87,7 +87,7 @@ w represents inverse mass
 
 ##### Spatial Hashing
 
-To efficiently find neighboring particles within a certain distance for collision detection, reducing the computational cost compared to a brute-force approach
+To efficiently find neighboring particles and reduce the computational cost I opted for spatial hashing, for speed and scalability.
 
 Approach:
 1. The spatial hash grid `m_hash` is initialized using `m_spacing` to determine cell size.
@@ -97,11 +97,11 @@ Approach:
   
 ![spatial_hash_10_nn4gqx](https://github.com/user-attachments/assets/20155f01-9156-4513-8b21-58f338d886aa)
 
-> Reference [Carmen Cincotti](https://carmencincotti.com/2022-10-31/spatial-hash-maps-part-one/)
+> Reference [Carmen Cincotti on Spatial Hashing](https://carmencincotti.com/2022-10-31/spatial-hash-maps-part-one/)
 
 
 
-> Reference [Müller on Spatial Hashin](https://matthias-research.github.io/pages/tenMinutePhysics/11-hashing.pdf)
+> Reference [Müller on Spatial Hashing](https://matthias-research.github.io/pages/tenMinutePhysics/11-hashing.pdf)
 
 
 ##### Applying Wind
