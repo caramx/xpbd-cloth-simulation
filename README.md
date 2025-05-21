@@ -29,13 +29,13 @@ David Baraff and Andrew Witkin propose a cloth–cloth collision separation solu
 
 Another solution involves collision prediction and velocity-based correction. This approach revolves around a "time jump", of predicting future collisions and then adjusting magnitudes and velocities in advance to prevent them. However, this method is noted as being very time-consuming.
 
-Carmen Cincotti also utilizes Müller’s XPBD framework but presents it with more descriptive, step-by-step explanations. For example, as shown in the photos below, he explains the use of the equation d_coll = min(2r_p, d_rest) to avoid a jerky simulation.
+Carmen Cincotti also utilizes Müller’s XPBD framework but presents it with more descriptive, step-by-step explanations. For example, as shown in the photos below, he explains the use of the equation `d_coll = min(2r_p, d_rest)` to avoid a jerky simulation.
 
 ![image](https://github.com/user-attachments/assets/8ae40c8b-cc44-40a7-9581-1bce57998287)
 
 Furthermore, he provides psuedocode for the Verlet Integration of each particle to calculate velocities. 
 
-v1​=(x1​−p1​)/h
+`v1​=(x1​−p1​)/h
 v2​=(x2​−p2​)/h
 
 vavg​=(v1​−v2​)/2
@@ -44,7 +44,7 @@ vavg​=(v1​−v2​)/2
 Δv2​=vavg​−v2
 
 x1​←x1​+(d∗Δv1​)∗h
-x2​←x2​+(d∗Δv2​)∗h
+x2​←x2​+(d∗Δv2​)∗h`
 
 > Reference [Carmen Cincotti on Cloth Self-Collisions ](https://carmencincotti.com/2022-11-21/cloth-self-collisions/)
 
