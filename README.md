@@ -107,6 +107,8 @@ Approach:
 ##### Applying Wind
 Aerodynamic forces - drag
 - as force direction depends on triangle orientation
+- 
+![20250521_031041000_iOS](https://github.com/user-attachments/assets/2d4661a8-1a63-4481-903f-12cf43b3d9d9)
 
 
 To add wind to my cloth my key concepts are:
