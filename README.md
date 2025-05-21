@@ -90,14 +90,16 @@ w represents inverse mass
 To efficiently find neighboring particles within a certain distance for collision detection, reducing the computational cost compared to a brute-force approach
 
 Approach:
-1. The spatial hash grid (m_hash) is initialized using `m_spacing` to determine cell size.
+1. The spatial hash grid `m_hash` is initialized using `m_spacing` to determine cell size.
 2. Build hash every simulation step, inseting all particles into the hash grid.
-3. Then query all nearby particle pairs within maxDist and store adjacency info in m_pFirstAdjId and m_pAdjIds
-4. In Cloth solveCollisions(), use this info to iterate through these adjacency lists to resolve self-collisions between nearby particles.
+3. Then query all nearby particle pairs within `maxDist` and store adjacency info in `m_pFirstAdjId` and `m_pAdjIds`
+4. In Cloth `solveCollisions()`, use this info to iterate through these adjacency lists to resolve self-collisions between nearby particles.
   
-> Reference [Carmen Cincotti]
+![spatial_hash_10_nn4gqx](https://github.com/user-attachments/assets/20155f01-9156-4513-8b21-58f338d886aa)
 
- https://res.cloudinary.com/dx1kpewvo/image/upload/v1666708252/2022-10-31/spatial_hash_10_nn4gqx.png
+> Reference [Carmen Cincotti](https://carmencincotti.com/2022-10-31/spatial-hash-maps-part-one/)
+
+
 
 > Reference [Müller on Spatial Hashin](https://matthias-research.github.io/pages/tenMinutePhysics/11-hashing.pdf)
 
