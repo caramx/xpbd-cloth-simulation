@@ -427,62 +427,63 @@ void Cloth::objectCollisions(ngl::Vec3& _objPos, float& _radius, std::string _ob
         }
     }
 
-    // Torus collision
+    // Torus collision - causes crash currently so ommited.
     if (_obj == "TORUS")
     {
-        // Precompute triangle centers
-        std::vector<ngl::Vec3> triangleCenters;
-        triangleCenters.reserve(m_torusTriangles.size());
+        std::cout << "Torus collision functionality not currently working, try sphere object" << std::endl;
+    //     // Precompute triangle centers
+    //     std::vector<ngl::Vec3> triangleCenters;
+    //     triangleCenters.reserve(m_torusTriangles.size());
 
-        for (const auto& tri : m_torusTriangles)
-        {
-            ngl::Vec3 center = (tri[0] + tri[1] + tri[2]) / 3.0f;
-            triangleCenters.push_back(center);
-        }
+    //     for (const auto& tri : m_torusTriangles)
+    //     {
+    //         ngl::Vec3 center = (tri[0] + tri[1] + tri[2]) / 3.0f;
+    //         triangleCenters.push_back(center);
+    //     }
 
-        // Build hash for fast triangle lookup
-        Hash triangleHash(m_clothThickness * 5.0f);
-        triangleHash.buildHash(triangleCenters);
+    //     // Build hash for fast triangle lookup
+    //     Hash triangleHash(m_clothThickness * 5.0f);
+    //     triangleHash.buildHash(triangleCenters);
 
-        _maxDist += 1.2f;
+    //     _maxDist += 1.2f;
 
-        // Query particle-triangle proximity
-        std::vector<int> triFirstAdjId;
-        std::vector<int> triAdjIds;
-        std::tie(triFirstAdjId, triAdjIds) = triangleHash.queryAll(_maxDist, m_currPos);
+    //     // Query particle-triangle proximity
+    //     std::vector<int> triFirstAdjId;
+    //     std::vector<int> triAdjIds;
+    //     std::tie(triFirstAdjId, triAdjIds) = triangleHash.queryAll(_maxDist, m_currPos);
 
-        for (size_t i = 0; i < m_numParticles; ++i)
-        {
-            if (m_invMass[i] <= 0.0f) continue;
+    //     for (size_t i = 0; i < m_numParticles; ++i)
+    //     {
+    //         if (m_invMass[i] <= 0.0f) continue;
 
-            int queryStart = triFirstAdjId[i];
-            int queryEnd = triFirstAdjId[i + 1];
+    //         int queryStart = triFirstAdjId[i];
+    //         int queryEnd = triFirstAdjId[i + 1];
 
-            for (int q = queryStart; q < queryEnd; ++q)
-            {
-                int triIdx = triAdjIds[q];
-                if (triIdx < 0 || triIdx >= static_cast<int>(m_torusTriangles.size())) continue;
+    //         for (int q = queryStart; q < queryEnd; ++q)
+    //         {
+    //             int triIdx = triAdjIds[q];
+    //             if (triIdx < 0 || triIdx >= static_cast<int>(m_torusTriangles.size())) continue;
 
-                const auto& tri = m_torusTriangles[triIdx];
+    //             const auto& tri = m_torusTriangles[triIdx];
 
-                // Compute closest point on triangle
-                auto closestP = closestPointOnTriangle(m_currPos[i], tri[0], tri[1], tri[2]);
-                auto dir = m_currPos[i] - closestP;
-                float dist = dir.length();
+    //             // Compute closest point on triangle
+    //             auto closestP = closestPointOnTriangle(m_currPos[i], tri[0], tri[1], tri[2]);
+    //             auto dir = m_currPos[i] - closestP;
+    //             float dist = dir.length();
 
-                if (dist < m_clothThickness + offset)
-                {
-                    dir.normalize();
-                    float penetration = m_clothThickness + offset - dist;
-                    m_currPos[i] += dir * penetration;
+    //             if (dist < m_clothThickness + offset)
+    //             {
+    //                 dir.normalize();
+    //                 float penetration = m_clothThickness + offset - dist;
+    //                 m_currPos[i] += dir * penetration;
 
-                    // Dampen velocity
-                    auto vel = m_currPos[i] - m_prevPos[i];
-                    m_prevPos[i] = m_currPos[i] - vel * 0.5f;
-                }
-            }
-        }
-    }
+    //                 // Dampen velocity
+    //                 auto vel = m_currPos[i] - m_prevPos[i];
+    //                 m_prevPos[i] = m_currPos[i] - vel * 0.5f;
+    //             }
+    //         }
+    //     }
+     }
 }
 
 /// @brief Calculates vertex and face normals for the cloth mesh.
@@ -495,25 +496,19 @@ void Cloth::calculateNormals()
     // Iterate through all triangle faces
     for (size_t i = 0; i < m_triIds.size(); i += 3)
     {
-
         GLuint id0 = m_triIds[i];
         GLuint id1 = m_triIds[i + 1];
         GLuint id2 = m_triIds[i + 2];
-
 
         auto p0 = m_currPos[id0];
         auto p1 = m_currPos[id1];
         auto p2 = m_currPos[id2];
 
-
         ngl::Vec3 edge1 = p1 - p0;
         ngl::Vec3 edge2 = p2 - p0;
         ngl::Vec3 unNormFaceNormal = edge1.cross(edge2);
 
-
         m_faceNormals[i / 3] = unNormFaceNormal;
-
-
         m_normals[id0] += unNormFaceNormal;
         m_normals[id1] += unNormFaceNormal;
         m_normals[id2] += unNormFaceNormal;
