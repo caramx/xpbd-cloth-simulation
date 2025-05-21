@@ -107,11 +107,17 @@ solution- passing between classes not taking into conserdation i added +1 to num
 
 ![Screenshot from 2025-05-20 22-39-54](https://github.com/user-attachments/assets/661ba7b0-4cdf-4f84-91ca-86db0f7ce29d)
 
-<br>
-------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
 ## 2. Research and Background
 ##### Code evolution
 
+1. Grid of Particles falling to gravity
+2. Floor collisions
+3. 
+4. XBPD and self collisions
+5. Object collisions
+6. Wind
+   
 My code began with creating Cloth class, where I simply implemented a grid of GL_TRIANGLES falling to gravity and updating - and had to then created ground collisions. I ran into inital problem where my cloth moved as one entire rectangle, and then it moved only on the X and Y axis in a sway motion. Hash and Constraints classes 
 
 My code reached its most significant evolution with the addition of Qt buttons, signals, and slots. Most parameters are now collected in Cloth.cpp using getter and setter functions connected to the UI, or used directly in NGLScene. This changed my code design by adding a lot more small funcitons and member variables. I tried to minimise function build up using signal gather functions. For example, the getPBR() function in MainWindow.cpp gathers all the PBR parameters from the spin boxes in the UI and passes them to updatePBR(), which initializes the PBR members of the NGLScene class used in paintGL(), so not to need a funciton for each.  
