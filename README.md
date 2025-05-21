@@ -120,7 +120,7 @@ As my first C++, OpenGL and Qt project there are many aspects I am very happy wi
 
 ##### CODE REFERENCES 
 
-My code was remodelled from the base code of Jon Macey's 'ParticleSOA', and remains mouse and keyboard controls and lighting set up.
+My code was remodelled from the base code of Jon Macey's 'ParticleSOA', and keeps the code for mouse and keyboard controls and lighting set up.
 
 - [ParticleSOA by Jon Macey](https://github.com/NCCA/labcode-jmacey-2/tree/main/ParticleSOA)
 - [NGL Graphics Library](http://nccastaff.bournemouth.ac.uk/jmacey/GraphicsLib/index.html)
