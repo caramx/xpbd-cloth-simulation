@@ -88,10 +88,6 @@ w represents inverse mass
 ##### Spatial Hashing
 > Reference [Müller on Spatial Hashin](https://matthias-research.github.io/pages/tenMinutePhysics/11-hashing.pdf)
 
-The notes below show my inital research and understanding on the concept. 
-![IMG_1812](https://github.com/user-attachments/assets/0ca57671-70b3-4c1c-afa9-c36b08407a69)
-![IMG_1810](https://github.com/user-attachments/assets/3a5a24fd-7743-463d-9a8d-f7ea032efeaa)
-![IMG_1809](https://github.com/user-attachments/assets/5677351a-b282-47a5-b0d2-cc13e2ee15c3)
 
 ##### Applying Wind
 
