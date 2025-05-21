@@ -78,6 +78,11 @@ The notes below show my research and understanding as well as algorithm ideas.
 ![IMG_1810](https://github.com/user-attachments/assets/3a5a24fd-7743-463d-9a8d-f7ea032efeaa)
 ![IMG_1809](https://github.com/user-attachments/assets/5677351a-b282-47a5-b0d2-cc13e2ee15c3)
 
+Applying Wind
+![Screenshot from 2025-05-21 01-57-59](https://github.com/user-attachments/assets/ac228841-8bb3-4df7-b37f-931ed476d5dd)
+
+![Screenshot from 2025-05-21 01-57-51](https://github.com/user-attachments/assets/1d3a78a4-c119-4337-a9f3-ce7eea2f8faf)
+
 ##### Problems
 
 Curling sides of cloth
