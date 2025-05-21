@@ -1,42 +1,120 @@
 [![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/hhQzWvz6)
-Marks will be awarded for clarity of research and use of images / algorithms. As software design is an iterative process it is expected that the actual program will have evolved, and this process should be reflected on in the project report. Marks will be awarded for good use of C++, data structure design and documentation of the code with respect to and algorithms and techniques used. 
 
 # Cara Mannix CFGAA Assignment
 >s5625592
 
 ## Cloth Simulation
 
-### Initial research
-In my research for constructing a cloth simulation, I will be using the observations of Matthias Müller as my mathematical base. I therefore plan to design my code using extended positon based dynamics (XPBD, substepping, and spatial hashing). 
+### Research
+In my research for constructing a cloth simulation, the most valuable were the findings of Matthias Müller 
+examining Extended Position Based Dynamics (XPBD) and self-collision methods. These make up my mathematical base and were therefore influential in my code design and strutcure. He highlighted drawbacks of Force, Impulse and Positon Based Dynamics and presenting XPBD as a more successful method with the implementation of compliance and scaling by the timestep. 
+
+> References [Müller on Cloth Self-Collisions](https://matthias-research.github.io/pages/tenMinutePhysics/15-selfCollision.pdf)   &    [Müller on XPBD](https://matthias-research.github.io/pages/tenMinutePhysics/09-xpbd.pdf)
+
+Matthew Fisher offers very similar research, such as  applying 'maximal stretch'  his theory he was crucial to some error solving, where my cloth intersected with my objects and itself despite me applying what appeared to be correct equations. His anaolgy describing cloth-cloth collisions expaining 'we can set the radius of a marble larger than the distance between two vertices', something I was not was allowed aware could occur. Making my m_clothThickness larger than m_spacing/2 dractically reduced self and object intersections
+
+> Reference [Matthew Fisher on Cloth Collisions]( https://graphics.stanford.edu/~mdfisher/cloth.html)
+
+http://www.cs.cmu.edu/~baraff/papers/sig98.pdf offers cloth - cloth collision seperation solution of applying repulsive forces to the vertices of two cloth areas 'too close'. Matthias amd Mtthew agree to move particles directly opposed to force integration, resolving constraints in position space opposed to velocities, accelerations and forces.
+
+Another solution was collision prediction and velocity based correction. This idea resolves around a 'timejump', working out collisions that will occur and going back changing magnitudes and velocities to ensure they do not, but this was underlined as very time consuming.
+
+https://carmencincotti.com/2022-11-21/cloth-self-collisions/ This article by Carmen Cincotti again utilises Mullers XPBD logic, however was useful explaining it in more descriptive steps. For example the  photos below shows he explains dcoll​=min(2rp​,drest​) to avoid a jerky simulation.
+
+
+![image](https://github.com/user-attachments/assets/8ae40c8b-cc44-40a7-9581-1bce57998287)
+
+Furthermore, he provides psuedocode for the Verlet Integration of each particle to calculate velocities. 
+
+v1​=(x1​−p1​)/h
+v2​=(x2​−p2​)/h
+
+vavg​=(v1​−v2​)/2
+
+Δv1​=vavg​−v1​
+Δv2​=vavg​−v2
+
+x1​←x1​+(d∗Δv1​)∗h
+x2​←x2​+(d∗Δv2​)∗h
+
+substepping, and spatial hashing
+
 I will also enforce a maximal velocity to prevent missing collisions 
+
 #### Design Consideration
+
+
 
 #### Key formula and algorithms
 
-XPBD correction scalar s=-C / w+α
+A key concept of XPBD=
 
-w= inverse mass 
+1. Adding compliances to constraints. The lower the compliance the stiffer the constraint. Following Mullers guide, my compliances are bending= 1.0f, stretch = 0.0f, shear = 0.0001.
 
-α=dt^2 / compliance​
+2. Lagrange multiplier for correction amount
 
-Positon Correction 
-I will perform this by scaling the correction direction vector by the overlap amount of its neighbour, and then move both particles half the amount in opposite directions. 
+ λ -  αlpha =dt^2 / compliance   
+
+3. Gauss-Seidel over Jacobi Solver
+
+- means my constraints are solved sequentially and iteratively, immediately applies the  correction scalar to particle positions before moving to the next constraint.
+
+This is represented in my code in solveConstraints() function as:
+
+auto C = mag - m_restLengths[i];
+auto alpha = m_complianceArr[i] / subDT2;
+auto correctionS = -C/(alpha + w);
+
+w represents inverse mass 
+
+4. Velocities are updated after constraints adjust positions
+
+HASHING https://matthias-research.github.io/pages/tenMinutePhysics/11-hashing.pdf
 
 The notes below show my research and understanding as well as algorithm ideas. 
 
 ![IMG_1812](https://github.com/user-attachments/assets/0ca57671-70b3-4c1c-afa9-c36b08407a69)
-![IMG_1811](https://github.com/user-attachments/assets/3e5027ff-2396-4ddc-83fa-92efa0883907)
 ![IMG_1810](https://github.com/user-attachments/assets/3a5a24fd-7743-463d-9a8d-f7ea032efeaa)
 ![IMG_1809](https://github.com/user-attachments/assets/5677351a-b282-47a5-b0d2-cc13e2ee15c3)
-![IMG_1808](https://github.com/user-attachments/assets/4846701a-0f98-43fd-b04d-643658a8f276)
+
+##### Applying Wind
+
+To add wind to my cloth my key concepts are:
+1. Compute triangle face normals 
+![Screenshot from 2025-05-21 01-57-59](https://github.com/user-attachments/assets/ac228841-8bb3-4df7-b37f-931ed476d5dd)
+
+![Screenshot from 2025-05-21 01-57-51](https://github.com/user-attachments/assets/1d3a78a4-c119-4337-a9f3-ce7eea2f8faf)
+
+##### Problems
+
+Curling sides of cloth
+solution- passing between classes not taking into conserdation i added +1 to numPrticles.
+![Screenshot from 2025-05-20 14-27-44](https://github.com/user-attachments/assets/3f3d8982-138a-4dbf-abdc-52b3ddd4e0e2)
+
+
+0.01 cloth thickness 
+![Screenshot from 2025-05-20 22-30-43](https://github.com/user-attachments/assets/0edd22bd-e740-4ddc-93b2-144e1abed5e4)
+
+![Screenshot from 2025-05-20 22-39-54](https://github.com/user-attachments/assets/661ba7b0-4cdf-4f84-91ca-86db0f7ce29d)
+
 
 ##### Code evolution
-Problems, solution evolution due to Qt buttons signaals and slots
+
+My code began with creating Cloth class, where I simply implemented a grid of GL_TRIANGLES falling to gravity and updating - and had to then created ground collisions. I ran into inital problem where my cloth moved as one entire rectangle, and then it moved only on the X and Y axis in a sway motion. Hash and Constraints classes 
+
+My code reached its most significant evolution with the addition of Qt buttons, signals, and slots. Most parameters are now collected in Cloth.cpp using getter and setter functions connected to the UI, or used directly in NGLScene. This changed my code design by adding a lot more small funcitons and member variables. I tried to minimise function build up using signal gather functions. For example, the getPBR() function in MainWindow.cpp gathers all the PBR parameters from the spin boxes in the UI and passes them to updatePBR(), which initializes the PBR members of the NGLScene class used in paintGL(), so not to need a funciton for each.  
+
+##### Reflection 
+
+As my first C++, OpenGL and Qt project there are many aspects I am very happy with. Especially visually the real time implementation and toggling of wind direction, strength and hanging of the cloth. However, there are a few things id improve in my work flow and also in my outcome. The addition of Qt UI window to my code massively altered my workflow and also code design. Being able to see parameter value impact in real time sped up error handling. In the example above of discovering my cloth-cloth collisions was being limited by my small cloth thickness value, being able to add this button and see what value was suitable was very helpful. Therefore, in reflection I would set up my UI controls and slots a lot sooner in my to reduce code alterations and help with understanding parameter changes. Furthermore, managing the transfer of data such as the size _numParticles and _numX and _numY with more consideration would have prevented a time consuming error it resulted in with my cloth edges curling. 
 
 
 
-Making my GUI using Qt creator:
 
-![Screenshot from 2025-05-14 16-32-03](https://github.com/user-attachments/assets/1a38033d-0ccf-4c44-9212-979cfb0d043a)
 
-Reflection 
+
+
+
+
+
+
