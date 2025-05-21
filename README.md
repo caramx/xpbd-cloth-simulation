@@ -164,13 +164,8 @@ Initially, I attempted per-triangle collision detection, but it was too slow. To
     }
     createVAO(_name, data, GL_TRIANGLES);
     return m_torusTriangles;`
-
+---
 ##### Code evolution
-
-[Screencast from 21-05-25 01:53:45.webm](https://github.com/user-attachments/assets/840366f0-7e12-46a2-b687-1eeee6b83226)
-[Screencast from 21-05-25 01:55:44.webm](https://github.com/user-attachments/assets/282989d6-870b-4db7-94ed-c716cf0c1828)
-[Screencast from 21-05-25 01:48:47.webm](https://github.com/user-attachments/assets/f3618d8a-7683-45e0-8cc7-082bf9e60893)
-
 
 1. Grid of Particles falling to gravity
 2. Floor collisions
@@ -185,6 +180,17 @@ Initially, I attempted per-triangle collision detection, but it was too slow. To
    
 My code reached its most significant evolution with the addition of Qt buttons, signals, and slots. Most parameters are now gathered in Cloth.cpp using getter and setter functions connected to the UI, or used directly in NGLScene. This shift changed my code design by introducing many smaller functions and member variables. To avoid excessive function buildup, I used signal-gathering functions. For example, the getPBR() function in MainWindow.cpp collects all PBR parameters from the UI spin boxes and passes them to updatePBR(), which initializes the relevant PBR members in the NGLScene class for use in paintGL(). This approach avoids the need for a separate function for each individual parameter.
 
+---
+#### Final Oputput 
+
+Please see the videos below to demonstrate my cloth simulation and UI.
+
+[Screencast from 21-05-25 01:53:45.webm](https://github.com/user-attachments/assets/840366f0-7e12-46a2-b687-1eeee6b83226)
+[Screencast from 21-05-25 01:55:44.webm](https://github.com/user-attachments/assets/282989d6-870b-4db7-94ed-c716cf0c1828)
+[Screencast from 21-05-25 01:48:47.webm](https://github.com/user-attachments/assets/f3618d8a-7683-45e0-8cc7-082bf9e60893)
+[Screencast from 21-05-25 05:35:22.webm](https://github.com/user-attachments/assets/02e56db0-f99b-4301-8fee-41b16cacb44c)
+
+---
 ##### Reflection 
 
 As my first C++, OpenGL and Qt project there are many aspects I am very happy with. Especially visually the real time implementation and toggling of wind direction, strength and hanging of the cloth. However, there are a few things id improve in my work flow and also in my outcome. The addition of Qt UI window to my code massively altered my workflow and also code design. Being able to see parameter value impact in real time sped up error handling. In the example above of discovering my cloth-cloth collisions was being limited by my small cloth thickness value, being able to add this button and see what value was suitable was very helpful. Therefore, in reflection I would set up my UI controls and slots a lot sooner in my to reduce code alterations and help with understanding parameter changes. Going forward, I would focus on structuring my code in a more organized way and applying closer to object-oriented principles like those in SOLID. This would help improve maintainability and make future changes easier to implement.
