@@ -35,16 +35,16 @@ Carmen Cincotti also utilizes Müller’s XPBD framework but presents it with mo
 
 Furthermore, he provides psuedocode for the Verlet Integration of each particle to calculate velocities. 
 
-`v1​=(x1​−p1​)/h
-v2​=(x2​−p2​)/h
+`v1​=(x1​−p1​)/h`
+`v2​=(x2​−p2​)/h`
 
-vavg​=(v1​−v2​)/2
+`vavg​=(v1​−v2​)/2`
 
-Δv1​=vavg​−v1​
-Δv2​=vavg​−v2
+`Δv1​=vavg​−v1​`
+`Δv2​=vavg​−v2`
 
-x1​←x1​+(d∗Δv1​)∗h
-x2​←x2​+(d∗Δv2​)∗h`
+`x1​←x1​+(d∗Δv1​)∗h`
+`x2​←x2​+(d∗Δv2​)∗h`
 
 > Reference [Carmen Cincotti on Cloth Self-Collisions ](https://carmencincotti.com/2022-11-21/cloth-self-collisions/)
 
