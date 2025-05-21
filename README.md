@@ -23,7 +23,6 @@ https://carmencincotti.com/2022-11-21/cloth-self-collisions/ This article by Car
 
 
 ![image](https://github.com/user-attachments/assets/8ae40c8b-cc44-40a7-9581-1bce57998287)
-![image](https://github.com/user-attachments/assets/125f9cb3-f207-4ca8-815b-7e39513d4126)
 
 Furthermore, he provides psuedocode for the Verlet Integration of each particle to calculate velocities. 
 
