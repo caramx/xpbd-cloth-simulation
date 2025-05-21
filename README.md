@@ -37,10 +37,6 @@ vavg​=(v1​−v2​)/2
 x1​←x1​+(d∗Δv1​)∗h
 x2​←x2​+(d∗Δv2​)∗h
 
-substepping, and spatial hashing
-
-I will also enforce a maximal velocity to prevent missing collisions 
-
 #### Design Consideration
 
 
@@ -55,11 +51,9 @@ A key concept of XPBD=
 
  λ -  αlpha =dt^2 / compliance   
 
-3. Gauss-Seidel over Jacobi Solver
+3. Gauss-Seidel over Jacobi Solver, meaning my constraints are solved sequentially and iteratively. So my code immediately applies the  correction scalar to particle positions before moving to the next constraint.
 
-- means my constraints are solved sequentially and iteratively, immediately applies the  correction scalar to particle positions before moving to the next constraint.
-
-This is represented in my code in solveConstraints() function as:
+This is represented in the solveConstraints() function as:
 
 auto C = mag - m_restLengths[i];
 auto alpha = m_complianceArr[i] / subDT2;
@@ -69,10 +63,10 @@ w represents inverse mass
 
 4. Velocities are updated after constraints adjust positions
 
-HASHING https://matthias-research.github.io/pages/tenMinutePhysics/11-hashing.pdf
+##### Spatial Hashing
+> Reference [Müller on Spatial Hashin](https://matthias-research.github.io/pages/tenMinutePhysics/11-hashing.pdf)
 
-The notes below show my research and understanding as well as algorithm ideas. 
-
+The notes below show my inital research and understanding on the concept. 
 ![IMG_1812](https://github.com/user-attachments/assets/0ca57671-70b3-4c1c-afa9-c36b08407a69)
 ![IMG_1810](https://github.com/user-attachments/assets/3a5a24fd-7743-463d-9a8d-f7ea032efeaa)
 ![IMG_1809](https://github.com/user-attachments/assets/5677351a-b282-47a5-b0d2-cc13e2ee15c3)
