@@ -144,7 +144,7 @@ As explained previously a low cloth thickness ccaused lots of self collisions, w
 - Torus Collisons
 I replicated NGL VAOPrimatives function to create the Torus VAO, adapting it to include functionality of storing triangle geometry of the torus on the CPU side, in `m_torusTrinagles`, using this for collison detection. 
 
-Initally tried a per triangle collision detection which was too slow so I attempted to use my original infratsucure creating a new hash instance to create and hold hashing data for the torus collisions. 
+Initally tried a per triangle collision detection which was too slow so I attempted to use my original infratsucure creating a new hash instance to create and hold hashing data for the torus collisions. Some interaction did occur initally, the cloth seeming to and bulbe in random places, however experimenting with solutions was not yet successful so I have removed it from the run time.
     
     `std::vector<std::array<Vec3, 3>> m_torusTriangles;
     ngl::Transformation m_torusTriTransform;
@@ -165,6 +165,9 @@ Initally tried a per triangle collision detection which was too slow so I attemp
     return m_torusTriangles;`
 
 ##### Code evolution
+
+[Screencast from 21-05-25 01:55:44.webm](https://github.com/user-attachments/assets/282989d6-870b-4db7-94ed-c716cf0c1828)
+
 
 1. Grid of Particles falling to gravity
 2. Floor collisions
