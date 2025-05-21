@@ -165,11 +165,8 @@ Initally tried a per triangle collision detection which was too slow so I attemp
     return m_torusTriangles;`
 
 ##### Code evolution
-[Screencast from 21-05-25 01:51:21.webm](https://github.com/user-attachments/assets/f7375529-4495-48ff-86a0-0606149c04e5)
 
 [Screencast from 21-05-25 01:53:45.webm](https://github.com/user-attachments/assets/840366f0-7e12-46a2-b687-1eeee6b83226)
-
-[Screencast from 21-05-25 01:48:43.webm](https://github.com/user-attachments/assets/0e8ce3e5-5e39-46b2-a37c-63511540cb95)
 
 [Screencast from 21-05-25 01:54:24.webm](https://github.com/user-attachments/assets/564efd35-04cd-4551-a90c-ec65c514ff0d)
 
