@@ -95,8 +95,6 @@ To add wind to my cloth my key concepts are:
 1. Compute triangle face normals 
 ![Screenshot from 2025-05-21 01-57-59](https://github.com/user-attachments/assets/ac228841-8bb3-4df7-b37f-931ed476d5dd)
 
-![Screenshot from 2025-05-21 01-57-51](https://github.com/user-attachments/assets/1d3a78a4-c119-4337-a9f3-ce7eea2f8faf)
-
 ##### Problems
 
 Curling sides of cloth
