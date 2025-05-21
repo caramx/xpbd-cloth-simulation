@@ -15,11 +15,13 @@ Matthew Fisher offers very similar research, such as  applying 'maximal stretch'
 
 > Reference [Matthew Fisher on Cloth Collisions]( https://graphics.stanford.edu/~mdfisher/cloth.html)
 
-http://www.cs.cmu.edu/~baraff/papers/sig98.pdf offers cloth - cloth collision seperation solution of applying repulsive forces to the vertices of two cloth areas 'too close'. Matthias amd Mtthew agree to move particles directly opposed to force integration, resolving constraints in position space opposed to velocities, accelerations and forces.
+David Baraff and Andrew Witkin'  offers cloth - cloth collision seperation solution of applying repulsive forces to the vertices of two cloth areas 'too close'. Matthias amd Mtthew agree to move particles directly opposed to force integration, resolving constraints in position space opposed to velocities, accelerations and forces.
+
+> Reference [D.Baraff and A. Witkin on Cloth Self-Collision](http://www.cs.cmu.edu/~baraff/papers/sig98.pdf)
 
 Another solution was collision prediction and velocity based correction. This idea resolves around a 'timejump', working out collisions that will occur and going back changing magnitudes and velocities to ensure they do not, but this was underlined as very time consuming.
 
-https://carmencincotti.com/2022-11-21/cloth-self-collisions/ This article by Carmen Cincotti again utilises Mullers XPBD logic, however was useful explaining it in more descriptive steps. For example the  photos below shows he explains dcoll​=min(2rp​,drest​) to avoid a jerky simulation.
+This article by Carmen Cincotti again utilises Mullers XPBD logic, however was useful explaining it in more descriptive steps. For example the  photos below shows he explains dcoll​=min(2rp​,drest​) to avoid a jerky simulation.
 
 
 ![image](https://github.com/user-attachments/assets/8ae40c8b-cc44-40a7-9581-1bce57998287)
@@ -37,6 +39,7 @@ vavg​=(v1​−v2​)/2
 x1​←x1​+(d∗Δv1​)∗h
 x2​←x2​+(d∗Δv2​)∗h
 
+> Reference [Carmen Cincotti on Cloth Self-Collisions ](https://carmencincotti.com/2022-11-21/cloth-self-collisions/) 
 #### Design Consideration
 
 
