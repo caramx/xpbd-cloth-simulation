@@ -5,7 +5,7 @@
 
 ## Cloth Simulation
 
-### Introction
+### Introduction
 
 This project demonstrates a cloth simulation with real time features of wind adjustment, object and hanging status. It uses Extended Position Based Dynamics, Spatial Hashing, Substepping, and concept of applying maximal velocity as its core concepts. 
 
@@ -105,9 +105,22 @@ Approach:
 
 
 ##### Applying Wind
+Aerodynamic forces - drag
+- as force direction depends on triangle orientation
 
 To add wind to my cloth my key concepts are:
-1. Compute triangle face normals 
+
+1. Scale wind based on cloth thickness
+2. Calulate face normals
+3. Compute triangle face normals, for aerodynamic drag calculation
+4. Calculate Triangle Area and Normal
+5. Compute Relative Wind Velocity
+6. Project Wind onto the Face Normal
+7. Apply Wind Force if trianagle is facing the the Wind
+8. Calculate a force vector proportional to area and exposure.
+9. Distribute the Force to each vertice
+
+   
 ![Screenshot from 2025-05-21 01-57-59](https://github.com/user-attachments/assets/ac228841-8bb3-4df7-b37f-931ed476d5dd)
 
 ##### Problems
