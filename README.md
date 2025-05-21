@@ -171,9 +171,9 @@ Initally tried a per triangle collision detection which was too slow so I attemp
 [Screencast from 21-05-25 01:54:24.webm](https://github.com/user-attachments/assets/564efd35-04cd-4551-a90c-ec65c514ff0d)
 
 [Screencast from 21-05-25 01:55:44.webm](https://github.com/user-attachments/assets/282989d6-870b-4db7-94ed-c716cf0c1828)
+[Screencast from 21-05-25 01:48:47.webm](https://github.com/user-attachments/assets/f3618d8a-7683-45e0-8cc7-082bf9e60893)
 
 
-[Screencast from 21-05-25 01:48:43.webm](https://github.com/user-attachments/assets/71a3b8f9-449f-419a-b835-379a6a302ea9)
 
 1. Grid of Particles falling to gravity
 2. Floor collisions
