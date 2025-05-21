@@ -103,15 +103,15 @@ Approach:
 
 > Reference [Müller on Spatial Hashing](https://matthias-research.github.io/pages/tenMinutePhysics/11-hashing.pdf)
 
-
+---
 ##### Applying Wind
 
 Aerodynamic forces
 Here's a grammatically corrected version of your paragraph:
 
----
 
-**Aerodynamic Forces**
+
+Aerodynamic Forces
 
 The equation below is the quadratic drag force model that my wind function is based on. I implemented a simplified version of this, omitting the drag coefficient `Cd` and air density `ρ`. Despite these omissions, the wind still produces believable visuals.
 
