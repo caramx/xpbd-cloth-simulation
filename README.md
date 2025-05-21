@@ -108,6 +108,7 @@ Approach:
 Aerodynamic forces - drag
 - as force direction depends on triangle orientation
 
+
 To add wind to my cloth my key concepts are:
 
 1. Scale wind based on cloth thickness
