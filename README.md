@@ -43,7 +43,7 @@ I will also enforce a maximal velocity to prevent missing collisions
 
 #### Design Consideration
 
-hjg
+
 
 #### Key formula and algorithms
 
@@ -77,7 +77,10 @@ The notes below show my research and understanding as well as algorithm ideas.
 ![IMG_1810](https://github.com/user-attachments/assets/3a5a24fd-7743-463d-9a8d-f7ea032efeaa)
 ![IMG_1809](https://github.com/user-attachments/assets/5677351a-b282-47a5-b0d2-cc13e2ee15c3)
 
-Applying Wind
+##### Applying Wind
+
+To add wind to my cloth my key concepts are:
+1. Compute triangle face normals 
 ![Screenshot from 2025-05-21 01-57-59](https://github.com/user-attachments/assets/ac228841-8bb3-4df7-b37f-931ed476d5dd)
 
 ![Screenshot from 2025-05-21 01-57-51](https://github.com/user-attachments/assets/1d3a78a4-c119-4337-a9f3-ce7eea2f8faf)
@@ -97,13 +100,13 @@ solution- passing between classes not taking into conserdation i added +1 to num
 
 ##### Code evolution
 
-My code began with creating Cloth class, where I simply implemented a grid of GL_TRIANGLES falling to gravity and updating - and had to then created ground collisions.  ran into inital problem where my cloth moved as one entire rectangle, and then it moved only on the X and Y axis in a sway motion. Hash and Constraints classes Evolution due to Qt buttons signals and slots
+My code began with creating Cloth class, where I simply implemented a grid of GL_TRIANGLES falling to gravity and updating - and had to then created ground collisions. I ran into inital problem where my cloth moved as one entire rectangle, and then it moved only on the X and Y axis in a sway motion. Hash and Constraints classes 
 
-Making my GUI using Qt creator:
+My code reached its most significant evolution with the addition of Qt buttons, signals, and slots. Most parameters are now collected in Cloth.cpp using getter and setter functions connected to the UI, or used directly in NGLScene. This changed my code design by adding a lot more small funcitons and member variables. I tried to minimise function build up using signal gather functions. For example, the getPBR() function in MainWindow.cpp gathers all the PBR parameters from the spin boxes in the UI and passes them to updatePBR(), which initializes the PBR members of the NGLScene class used in paintGL(), so not to need a funciton for each.  
 
-Reflection 
+##### Reflection 
 
-As my first C++, OpenGL and Qt project there are many aspects i am very happy with. Especially visually the real time implementation and toggling of wind direction, strength and hanging of the cloth. However, there are a few things id improve in my work flow and also in my outcome. The addition of Qt UI window to my code massively altered my workflow and also code design. Being able to see parameter value impact in real time sped up error handling. In the example above of discovering my cloth-cloth collisions was being limited by my small cloth thickness value, being able to add this button and see what value was suitable was very helpful. Therefore, in reflection I would set up my UI controls and slots a lot sooner in my to reduce code alterations and help with understanding parameter changes.
+As my first C++, OpenGL and Qt project there are many aspects I am very happy with. Especially visually the real time implementation and toggling of wind direction, strength and hanging of the cloth. However, there are a few things id improve in my work flow and also in my outcome. The addition of Qt UI window to my code massively altered my workflow and also code design. Being able to see parameter value impact in real time sped up error handling. In the example above of discovering my cloth-cloth collisions was being limited by my small cloth thickness value, being able to add this button and see what value was suitable was very helpful. Therefore, in reflection I would set up my UI controls and slots a lot sooner in my to reduce code alterations and help with understanding parameter changes. Furthermore, managing the transfer of data such as the size _numParticles and _numX and _numY with more consideration would have prevented a time consuming error it resulted in with my cloth edges curling. 
 
 
 
