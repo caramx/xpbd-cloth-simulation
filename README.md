@@ -5,9 +5,12 @@
 
 ## Cloth Simulation
 
-### Research
-In my research for constructing a cloth simulation, the most valuable were the findings of Matthias Müller 
-examining Extended Position Based Dynamics (XPBD) and self-collision methods. These make up my mathematical base and were therefore influential in my code design and strutcure. He highlighted drawbacks of Force, Impulse and Positon Based Dynamics and presenting XPBD as a more successful method with the implementation of compliance and scaling by the timestep. 
+### Introction
+
+This project demonstrates a cloth simulation with real time features of wind adjustment, object and hanging status. It uses Extended Position Based Dynamics, Spatial Hashing, Substepping, and concept of applying maximal velocity as its core concepts. 
+
+## Research
+In my research for constructing a cloth simulation, the most valuable were the findings of Matthias Müller examining Extended Position Based Dynamics (XPBD) and self-collision methods. These make up my mathematical base and were therefore influential in my code design and strutcure. He highlighted drawbacks of Force, Impulse and Positon Based Dynamics and presenting XPBD as a more successful method with the implementation of compliance and scaling by the timestep. 
 
 > References [Müller on Cloth Self-Collisions](https://matthias-research.github.io/pages/tenMinutePhysics/15-selfCollision.pdf)   &    [Müller on XPBD](https://matthias-research.github.io/pages/tenMinutePhysics/09-xpbd.pdf)
 
@@ -21,8 +24,7 @@ David Baraff and Andrew Witkin'  offers cloth - cloth collision seperation solut
 
 Another solution was collision prediction and velocity based correction. This idea resolves around a 'timejump', working out collisions that will occur and going back changing magnitudes and velocities to ensure they do not, but this was underlined as very time consuming.
 
-This article by Carmen Cincotti again utilises Mullers XPBD logic, however was useful explaining it in more descriptive steps. For example the  photos below shows he explains dcoll​=min(2rp​,drest​) to avoid a jerky simulation.
-
+This article by Carmen Cincotti again utilises Mullers XPBD logic, however was useful explaining it in more descriptive steps. For example the  photos below shows he explains the usage of dcoll​=min(2rp​,drest​) to avoid a jerky simulation.
 
 ![image](https://github.com/user-attachments/assets/8ae40c8b-cc44-40a7-9581-1bce57998287)
 
@@ -39,10 +41,11 @@ vavg​=(v1​−v2​)/2
 x1​←x1​+(d∗Δv1​)∗h
 x2​←x2​+(d∗Δv2​)∗h
 
-> Reference [Carmen Cincotti on Cloth Self-Collisions ](https://carmencincotti.com/2022-11-21/cloth-self-collisions/) 
-#### Design Consideration
+> Reference [Carmen Cincotti on Cloth Self-Collisions ](https://carmencincotti.com/2022-11-21/cloth-self-collisions/)
 
+#### Design and Code Structure
 
+My code 
 
 #### Key formula and algorithms
 
@@ -58,9 +61,9 @@ A key concept of XPBD=
 
 This is represented in the solveConstraints() function as:
 
-auto C = mag - m_restLengths[i];
-auto alpha = m_complianceArr[i] / subDT2;
-auto correctionS = -C/(alpha + w);
+`auto C = mag - m_restLengths[i];`
+`auto alpha = m_complianceArr[i] / subDT2;`
+`auto correctionS = -C/(alpha + w);`
 
 w represents inverse mass 
 
