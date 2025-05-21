@@ -48,13 +48,13 @@ x2​←x2​+(d∗Δv2​)∗h
 
 A key concept of XPBD=
 
-1. Adding compliances to constraints. The lower the compliance the stiffer the constraint. Following Mullers guide, my compliances are bending= 1.0f, stretch = 0.0f, shear = 0.0001.
+- Adding compliances to constraints. The lower the compliance the stiffer the constraint. Following Mullers guide, my compliances are bending= 1.0f, stretch = 0.0f, shear = 0.0001.
 
-2. Lagrange multiplier for correction amount
+- Lagrange multiplier for correction amount
 
  λ -  αlpha =dt^2 / compliance   
 
-3. Gauss-Seidel over Jacobi Solver, meaning my constraints are solved sequentially and iteratively. So my code immediately applies the  correction scalar to particle positions before moving to the next constraint.
+- Gauss-Seidel over Jacobi Solver, meaning my constraints are solved sequentially and iteratively. So my code immediately applies the  correction scalar to particle positions before moving to the next constraint.
 
 This is represented in the solveConstraints() function as:
 
@@ -64,7 +64,7 @@ auto correctionS = -C/(alpha + w);
 
 w represents inverse mass 
 
-4. Velocities are updated after constraints adjust positions
+- Velocities are updated after constraints adjust positions
 
 ##### Spatial Hashing
 > Reference [Müller on Spatial Hashin](https://matthias-research.github.io/pages/tenMinutePhysics/11-hashing.pdf)
