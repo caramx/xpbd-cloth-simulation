@@ -10,13 +10,17 @@
 This project demonstrates a cloth simulation with real time features of wind adjustment, object and hanging status. It uses Extended Position Based Dynamics, Spatial Hashing, Substepping, and concept of applying maximal velocity as its core concepts. 
 
 ## Research
-In my research for constructing a cloth simulation, the most valuable were the findings of Matthias Müller examining Extended Position Based Dynamics (XPBD) and self-collision methods. These make up my mathematical base and were therefore influential in my code design and strutcure. He highlighted drawbacks of Force, Impulse and Positon Based Dynamics and presenting XPBD as a more successful method with the implementation of compliance and scaling by the timestep. 
+In my research for constructing a cloth simulation, the most valuable were the findings of Matthias Müller examining Extended Position Based Dynamics (XPBD) and self-collision methods. These make up my mathematical base and were therefore influential in my code design and structure. Müller highlighted drawbacks of Force, Impulse and Positon Based Dynamics and presenting XPBD as a more successful method with the implementation of compliance and scaling by the timestep. 
 
 > References [Müller on Cloth Self-Collisions](https://matthias-research.github.io/pages/tenMinutePhysics/15-selfCollision.pdf)   &    [Müller on XPBD](https://matthias-research.github.io/pages/tenMinutePhysics/09-xpbd.pdf)
 
-Matthew Fisher offers very similar research, such as  applying 'maximal stretch'  his theory he was crucial to some error solving, where my cloth intersected with my objects and itself despite me applying what appeared to be correct equations. His anaolgy describing cloth-cloth collisions expaining 'we can set the radius of a marble larger than the distance between two vertices', something I was not was allowed aware could occur. Making my m_clothThickness larger than m_spacing/2 dractically reduced self and object intersections
+Matthew Fisher offers very similar research, such as  applying 'maximal stretch'  his theory he was crucial to some error solving, where my cloth intersected with my objects and itself despite me applying what appeared to be correct equations. His anaolgy describing cloth-cloth collisions expaining 'we can set the radius of a marble larger than the distance between two vertices', something I thought would not was allowed to occur. Previuosly setting my particvle radius to be at maximum half of the distance and not wanting spacing distances too large restricted my visual outcome. See image below. Making my m_clothThickness larger than m_spacing/2 dractically reduced self and object intersections, see below also. 
 
 > Reference [Matthew Fisher on Cloth Collisions]( https://graphics.stanford.edu/~mdfisher/cloth.html)
+
+![Screenshot from 2025-05-20 22-30-43](https://github.com/user-attachments/assets/0edd22bd-e740-4ddc-93b2-144e1abed5e4)
+
+![Screenshot from 2025-05-20 22-39-54](https://github.com/user-attachments/assets/661ba7b0-4cdf-4f84-91ca-86db0f7ce29d)
 
 David Baraff and Andrew Witkin'  offers cloth - cloth collision seperation solution of applying repulsive forces to the vertices of two cloth areas 'too close'. Matthias amd Mtthew agree to move particles directly opposed to force integration, resolving constraints in position space opposed to velocities, accelerations and forces.
 
@@ -73,7 +77,7 @@ A key concept of XPBD=
 
 - Gauss-Seidel over Jacobi Solver, meaning my constraints are solved sequentially and iteratively. So my code immediately applies the  correction scalar to particle positions before moving to the next constraint.
 
-This is represented in the solveConstraints() function as:
+These are represented in the solveConstraints() function as:
 
 `auto C = mag - m_restLengths[i];`
 
@@ -136,9 +140,7 @@ solution- passing between classes not taking into conserdation i added +1 to num
 ![Screenshot from 2025-05-20 14-27-44](https://github.com/user-attachments/assets/3f3d8982-138a-4dbf-abdc-52b3ddd4e0e2)
 
 - Cloth self-collisons
-![Screenshot from 2025-05-20 22-30-43](https://github.com/user-attachments/assets/0edd22bd-e740-4ddc-93b2-144e1abed5e4)
-
-![Screenshot from 2025-05-20 22-39-54](https://github.com/user-attachments/assets/661ba7b0-4cdf-4f84-91ca-86db0f7ce29d)
+As explained previously a low cloth thickness ccaused lots of self collisions, while increasing thickness helped, it didn completely remove all 'flickers' of mesh. Furthermor it slowed down the framerate, so this is an improvement to look at further.
 
 - Torus Collisons
 
@@ -164,15 +166,21 @@ As my first C++, OpenGL and Qt project there are many aspects I am very happy wi
 
 ##### Future imporvments to the simulation 
 
+1. Improve self - collision detection
+2. Add lift or turbulence effects to wind
+3. Add a grabber for the user in real time move the cloth
+4. Correctly implement the Torus and other object collisions
 
 
 ##### CODE REFERENCES 
 
-My code was remodelled from the base code of Jon Macey's 'ParticleSOA', and keeps the code for mouse and keyboard controls and lighting set up.
+- My code was remodelled from the base code of Jon Macey's 'ParticleSOA', and keeps the code for mouse and keyboard controls and lighting set up.
+- The Implementation and code for function `closestPointOnTriangle()`was produced by Microsoft Copilot
 
 - [ParticleSOA by Jon Macey](https://github.com/NCCA/labcode-jmacey-2/tree/main/ParticleSOA)
 - [NGL Graphics Library](http://nccastaff.bournemouth.ac.uk/jmacey/GraphicsLib/index.html)
-- [PBR shaders used VAOPrimatives by Jon Macey]( https://github.com/NCCA/VAOPrimitives/tree/main/shaders)
+- [PBR shaders used VAOPrimatives by Jon Macey](https://github.com/NCCA/VAOPrimitives/tree/main/shaders)
+- [closestPointOnTriangle() by Microsoft Copilot](https://copilot.microsoft.com/)
  
 
 
