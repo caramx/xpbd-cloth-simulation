@@ -51,15 +51,15 @@ My Classes are:
 
 `Constraints:` Builds constraints between verticies and solves constraints on run time
 
-`Hash:`Builds a spatial Hash to enable efficient neighbour searching 
+`Hash:` Creates a spatial Hash to enable efficient neighbour searching 
 
 `MainWindow:` Manages the Qt GUI and connects UI elements to simulation and rendering functions
 
-`Torus:`
+`Torus:` Uses NGLS VAOPrimitives code, and generates the geometry for a 3D torus shape and uploads it to the GPU and returns triangle data
 
-`NGLScene:`
+`NGLScene:` Acts as the primary OpenGL rendering and simulation handler for a cloth simulation application with PBR (Physically-Based Rendering) lighting
 
-`NGLSCeneMouseControls:`
+`NGLSCeneMouseControls:`This code handles mouse interaction for the NGLScene class, enabling user-driven camera control
 
 #### Key formula and algorithms
 
@@ -107,7 +107,9 @@ solution- passing between classes not taking into conserdation i added +1 to num
 
 ![Screenshot from 2025-05-20 22-39-54](https://github.com/user-attachments/assets/661ba7b0-4cdf-4f84-91ca-86db0f7ce29d)
 
-
+<br>
+------------------------------------------------------------------------------------------------------------------------------------------------------------------
+## 2. Research and Background
 ##### Code evolution
 
 My code began with creating Cloth class, where I simply implemented a grid of GL_TRIANGLES falling to gravity and updating - and had to then created ground collisions. I ran into inital problem where my cloth moved as one entire rectangle, and then it moved only on the X and Y axis in a sway motion. Hash and Constraints classes 
@@ -117,6 +119,9 @@ My code reached its most significant evolution with the addition of Qt buttons, 
 ##### Reflection 
 
 As my first C++, OpenGL and Qt project there are many aspects I am very happy with. Especially visually the real time implementation and toggling of wind direction, strength and hanging of the cloth. However, there are a few things id improve in my work flow and also in my outcome. The addition of Qt UI window to my code massively altered my workflow and also code design. Being able to see parameter value impact in real time sped up error handling. In the example above of discovering my cloth-cloth collisions was being limited by my small cloth thickness value, being able to add this button and see what value was suitable was very helpful. Therefore, in reflection I would set up my UI controls and slots a lot sooner in my to reduce code alterations and help with understanding parameter changes. Furthermore, managing the transfer of data such as the size _numParticles and _numX and _numY with more consideration would have prevented a time consuming error it resulted in with my cloth edges curling. 
+
+##### Future imporvments to the simulation 
+
 
 
 ##### CODE REFERENCES 
