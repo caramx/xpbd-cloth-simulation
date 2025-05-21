@@ -45,7 +45,14 @@ x2​←x2​+(d∗Δv2​)∗h
 
 #### Design and Code Structure
 
-My code 
+My Classes are:
+Cloth:
+Constraints:
+Hash:
+MainWindow:
+Torus:
+NGLScene:
+NGLSCeneMouseControls:
 
 #### Key formula and algorithms
 
@@ -110,6 +117,14 @@ My code reached its most significant evolution with the addition of Qt buttons, 
 
 As my first C++, OpenGL and Qt project there are many aspects I am very happy with. Especially visually the real time implementation and toggling of wind direction, strength and hanging of the cloth. However, there are a few things id improve in my work flow and also in my outcome. The addition of Qt UI window to my code massively altered my workflow and also code design. Being able to see parameter value impact in real time sped up error handling. In the example above of discovering my cloth-cloth collisions was being limited by my small cloth thickness value, being able to add this button and see what value was suitable was very helpful. Therefore, in reflection I would set up my UI controls and slots a lot sooner in my to reduce code alterations and help with understanding parameter changes. Furthermore, managing the transfer of data such as the size _numParticles and _numX and _numY with more consideration would have prevented a time consuming error it resulted in with my cloth edges curling. 
 
+
+##### CODE REFERENCES 
+
+My code was remodelled from the base code of Jon Macey's 'ParticleSOA', and remains mouse and keyboard controls and lighting set up.
+
+- [ParticleSOA by Jon Macey](https://github.com/NCCA/labcode-jmacey-2/tree/main/ParticleSOA)
+- [NGL Graphics Library](http://nccastaff.bournemouth.ac.uk/jmacey/GraphicsLib/index.html)
+- [PBR shaders used VAOPrimatives by Jon Macey]( https://github.com/NCCA/VAOPrimitives/tree/main/shaders)
 
 
 
