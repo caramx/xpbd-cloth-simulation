@@ -142,29 +142,25 @@ Key concept consist of generating a wind force and projecting it onto the direct
 As explained previously a low cloth thickness ccaused lots of self collisions, while increasing thickness helped, it didn completely remove all 'flickers' of mesh. Furthermor it slowed down the framerate, so this is an improvement to look at further.
 
 - Torus Collisons
-I initally tried a per triangle collision detection which was too slow so I attempted to use my original infratsucure creating a new hash instance to create and hold hashing data for the torus collisions. While un- fortunaltely
-    // Generate triangle list for CPU-side use
+I replicated NGL VAOPrimatives function to create the Torus VAO, adapting it to include functionality of storing triangle geometry of the torus on the CPU side, in `m_torusTrinagles`, using this for collison detection. 
+
+Initally tried a per triangle collision detection which was too slow so I attempted to use my original infratsucure creating a new hash instance to create and hold hashing data for the torus collisions. 
+    
     `std::vector<std::array<Vec3, 3>> m_torusTriangles;
     ngl::Transformation m_torusTriTransform;
     m_torusTriTransform.setRotation(0.0f, 0.0f, 0.0f);
     m_torusTriTransform.setPosition(0.0f, 0.0f, 0.0f);
-
     ngl::Mat4 transformMatrix = m_torusTriTransform.getMatrix();
-
     for (size_t i = 0; i < data.size(); i += 3)
     {
         Vec3 v0(data[i].x, data[i].y, data[i].z);
         Vec3 v1(data[i + 1].x, data[i + 1].y, data[i + 1].z);
         Vec3 v2(data[i + 2].x, data[i + 2].y, data[i + 2].z);
-
         v0 = transformMatrix * v0;
         v1 = transformMatrix * v1;
         v2 = transformMatrix * v2;
-
         m_torusTriangles.push_back({v0, v2, v1});
     }
-
-    // Upload to GPU
     createVAO(_name, data, GL_TRIANGLES);
     return m_torusTriangles;`
 
