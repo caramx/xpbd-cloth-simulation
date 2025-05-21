@@ -1,9 +1,9 @@
 #ifndef NGLSCENE_H_
 #define NGLSCENE_H_
+
 #include <ngl/Vec3.h>
 #include <ngl/Mat4.h>
 #include "WindowParams.h"
-// this must be included after NGL includes else we get a clash with gl libs
 #include <QOpenGLWidget>
 #include "Cloth.h"
 #include <memory>
@@ -11,139 +11,126 @@
 #include <QSet>
 #include <ngl/Text.h>
 #include <ngl/Transformation.h>
-//----------------------------------------------------------------------------------------------------------------------
-/// @file NGLScene.h
-/// @brief this class inherits from the Qt OpenGLWindow and allows us to use NGL to draw OpenGL
-/// @author Jonathan Macey
-/// @version 1.0
-/// @date 10/9/13
-/// Revision History :
-/// This is an initial version used for the new NGL6 / Qt 5 demos
-/// @class NGLScene
-/// @brief our main glwindow widget for NGL applications all drawing elements are
-/// put in this file
-//----------------------------------------------------------------------------------------------------------------------
 
+/// @file NGLScene.h
+/// @brief Main OpenGL widget for cloth simulation using NGL and Qt.
+
+/// @class NGLScene
+/// @brief Handles all OpenGL rendering and user interaction for the cloth simulation.
 class NGLScene : public QOpenGLWidget
 {
     Q_OBJECT
+
 public:
+    /// @brief Constructor for the OpenGL scene.
+    /// @param _parent Optional parent widget.
+    NGLScene(QWidget *_parent);
 
-
-    //----------------------------------------------------------------------------------------------------------------------
-    /// @brief ctor for our NGL drawing class
-    /// @param [in] parent the parent window to the class
-    //----------------------------------------------------------------------------------------------------------------------
-    NGLScene(QWidget * _parent);
-    //----------------------------------------------------------------------------------------------------------------------
-    /// @brief dtor must close down ngl and release OpenGL resources
-    //----------------------------------------------------------------------------------------------------------------------
+    /// @brief Destructor to clean up OpenGL resources.
     ~NGLScene() override;
-    //----------------------------------------------------------------------------------------------------------------------
-    /// @brief the initialize class is called once when the window is created and we have a valid GL context
-    /// use this to setup any default GL stuff
-    //----------------------------------------------------------------------------------------------------------------------
+
+    /// @brief Initialize OpenGL context and scene.
     void initializeGL() override;
-    //----------------------------------------------------------------------------------------------------------------------
-    /// @brief this is called everytime we want to draw the scene
-    //----------------------------------------------------------------------------------------------------------------------
+
+    /// @brief Render the scene.
+    void paintGL() override;
+
+    /// @brief Resize viewport when window changes.
+    /// @param _w Width
+    /// @param _h Height
+    void resizeGL(int _w, int _h) override;
+
+    /// @brief Load transformation matrices to shader.
     void loadMatricesToShader();
 
-
-
-    void paintGL() override;
-    //----------------------------------------------------------------------------------------------------------------------
-    /// @brief this is called everytime we resize the window
-    //----------------------------------------------------------------------------------------------------------------------
-    void resizeGL(int _w, int _h) override;
-    //void updatePBR(float currentRoughness, float currentMetallic, float currentColorR, float currentColorG, float currentColorB);
-
 public slots:
-    //void getParameters(double value);
+    /// @brief Toggle cloth simulation.
     void simulateCheck();
+
+    /// @brief Update cloth particle thickness.
+    /// @param value New thickness value.
     void getClothThickness(double value);
+
+    /// @brief Set whether cloth is hanging.
     void checkIfHanging(bool);
+
+    /// @brief Toggle wind simulation.
     void windCheck(bool ticked);
+
+    /// @brief Update wind strength.
     void windStrengthValue(int value);
+
+    /// @brief Reset cloth to initial state.
     void callReset();
+
+    /// @brief Change object used for collision.
     void objSelection(int);
+
+    /// @brief Update wind direction.
     void getWindDir(ngl::Vec3 value);
+
+    /// @brief Set object collision state.
     void getObjStatus(bool noObj);
-    void updatePBR(double currentRoughness, double currentMetallic, double currentColorR, double currentColorG, double currentColorB);
+
+    /// @brief Update physically based rendering (PBR) parameters.
+    void updatePBR(double _currentRoughness, double _currentMetallic, double _currentColorR, double _currentColorG, double _currentColorB);
 
 signals:
+    /// @brief Emitted once OpenGL is fully initialized.
     void glInitialized();
 
 private:
-
-    //----------------------------------------------------------------------------------------------------------------------
-    /// @brief Qt Event called when a key is pressed
-    /// @param [in] _event the Qt event to query for size etc
-    //----------------------------------------------------------------------------------------------------------------------
+    /// @brief Handle mouse and keybaord events
     void keyPressEvent(QKeyEvent *_event) override;
-    //----------------------------------------------------------------------------------------------------------------------
-    /// @brief this method is called every time a mouse is moved
-    /// @param _event the Qt Event structure
-    //----------------------------------------------------------------------------------------------------------------------
-    void mouseMoveEvent (QMouseEvent * _event ) override;
-    //----------------------------------------------------------------------------------------------------------------------
-    /// @brief this method is called everytime the mouse button is pressed
-    /// inherited from QObject and overridden here.
-    /// @param _event the Qt Event structure
-    //----------------------------------------------------------------------------------------------------------------------
-    void mousePressEvent ( QMouseEvent *_event) override;
-    //----------------------------------------------------------------------------------------------------------------------
-    /// @brief this method is called everytime the mouse button is released
-    /// inherited from QObject and overridden here.
-    /// @param _event the Qt Event structure
-    //----------------------------------------------------------------------------------------------------------------------
-    void mouseReleaseEvent ( QMouseEvent *_event ) override;
-
-    //----------------------------------------------------------------s------------------------------------------------------
-    /// @brief this method is called everytime the mouse wheel is moved
-    /// inherited from QObject and overridden here.
-    /// @param _event the Qt Event structure
-    //----------------------------------------------------------------------------------------------------------------------
-    void wheelEvent( QWheelEvent *_event) override;
-
-    void timerEvent(QTimerEvent *_event) override;
     void keyReleaseEvent(QKeyEvent *_event) override;
+    void mouseMoveEvent(QMouseEvent *_event) override;
+    void mousePressEvent(QMouseEvent *_event) override;
+    void mouseReleaseEvent(QMouseEvent *_event) override;
+    void wheelEvent(QWheelEvent *_event) override;
+    void timerEvent(QTimerEvent *_event) override;
     void process_keys();
-    /// @brief windows parameters for mouse control etc.
     WinParams m_win;
-    /// position for our model
-    ngl::Vec3 m_modelPos;
+    ngl::Mat4 m_mouseGlobalTX;
 
-    //PBR
+    /// @brief Camera, Lighting and Matrix class members
+    ngl::Vec3 m_modelPos;
     ngl::Vec4 m_lightPos;
     ngl::Real m_lightAngle;
-    ngl::Mat4 m_mouseGlobalTX;
-    ngl::Transformation m_transform;
-
-
-    //cloth
-    std::unique_ptr<Cloth>m_cloth;
-    //float m_clothThickness=0.1f;
-    ngl::Vec3 m_clothAlbedo{0.7f, 0.0f, 0.7f};
-    float m_clothRoughness= 0.4;
-    float m_clothMetallic=0.5;
-    GLuint m_ebo;
-    float m_radius= 6;
-    ngl::Vec3 m_objPos{0.0f, 20.0f, 0.0f};
-    std::string m_obj= "SPHERE";
-    bool m_noObj = false;
-
-    bool m_simulateTrue = false;
-    bool m_animate = true;
     ngl::Mat4 m_view;
     ngl::Mat4 m_project;
-    std::chrono::steady_clock::time_point m_previousTime;
     QSet<Qt::Key> m_keysPressed;
 
-    std::unique_ptr<ngl::Text> m_text;
+    /// @brief General transformation object.
+    ngl::Transformation m_transform;
 
+    /// @brief Pointer to cloth simulation object.
+    std::unique_ptr<Cloth> m_cloth;
+
+    /// @brief PBR values
+    ngl::Vec3 m_clothAlbedo{0.7f, 0.0f, 0.7f};
+    float m_clothRoughness = 0.4f;
+    float m_clothMetallic = 0.5f;
+
+    /// @brief Element buffer object ID.
+    GLuint m_ebo;
+
+    /// @brief Radius of collision object.
+    float m_radius = 6.0f;
+
+    /// @brief Position of the collision object.
+    ngl::Vec3 m_objPos{0.0f, 20.0f, 0.0f};
+
+    /// @brief Type of collision object (e.g., "SPHERE").
+    std::string m_obj = "SPHERE";
+
+    /// @brief Flag for no collision object.
+    bool m_noObj = false;
+
+    /// @brief Whether simulation is active.
+    bool m_simulateTrue = false;
+
+    /// @brief Time point for previous frame.
+    std::chrono::steady_clock::time_point m_previousTime;
 };
 
-
-
-#endif
+#endif // NGLSCENE_H_

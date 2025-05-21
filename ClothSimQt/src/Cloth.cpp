@@ -17,98 +17,125 @@
 #include <cstdlib>
 #include <ctime>
 
-
-
-Cloth::Cloth():
-    m_numParticles((m_numX + 1) * (m_numY + 1)),
-    m_hash(m_spacing),
-    m_constraints(m_numParticles, m_numX, m_numY)
-
+/// @brief Constructor for the Cloth class.
+/// @details Initializes the simulation state, allocates buffers, sets up rendering infrastructure,
+///          generates the mesh, initializes constraints, and prepares OpenGL VAOs for drawing.
+Cloth::Cloth() :
+    m_numParticles((m_numX + 1) * (m_numY + 1)),         ///< Total number of particles in the cloth grid
+    m_hash(m_spacing),                                   ///< Spatial hash grid used for neighbor queries (e.g., collision detection)
+    m_constraints(m_numParticles, m_numX, m_numY)        ///< Constraint system manages spring connections and structural behavior
 {
-    m_currPos.resize(m_numParticles);
-    m_prevPos.resize(m_numParticles);
-    m_restPos.resize(m_numParticles);
-    m_vel.resize(m_numParticles);
-    m_invMass.resize(m_numParticles);
-    m_normals.resize(m_numParticles);
-    m_faceNormals.resize(m_numX * m_numY * 2);
-    m_pWindForce.resize(m_numParticles);
+    // Allocate memory for simulation state
+    m_currPos.resize(m_numParticles);       ///< Current position of each particle
+    m_prevPos.resize(m_numParticles);       ///< Previous position for integration
+    m_restPos.resize(m_numParticles);       ///< Initial/rest position of particles
+    m_vel.resize(m_numParticles);           ///< Velocity vector of each particle
+    m_invMass.resize(m_numParticles);       ///< Inverse mass (0 for fixed/pinned particles)
+    m_normals.resize(m_numParticles);       ///< Per-vertex normals for shading and wind force
+    m_faceNormals.resize(m_numX * m_numY * 2); ///< Per-face normals (2 triangles per quad)
+    m_pWindForce.resize(m_numParticles);    ///< Accumulated wind force per particle
 
-    generateMesh();
+    // Build the mesh and simulation topology
+    generateMesh();                         ///< Initialize particle positions and velocities
+    addRandomness();                        ///< Apply small positional offsets to break symmetry
+    m_prevPos = m_currPos;                  ///< Set previous positions equal to current
+    m_restPos = m_currPos;                  ///< Set rest positions equal to initial positions
 
-    //opengl connection
+    // Make Constraint Pairs
+    m_constraints.makeConstraintPairs();
+    // Calculate initial rest lengths for constraints
+    m_constraints.calRestLengths(m_currPos);
+    // Generate triangle indices for rendering the cloth
+    getTriIndices();
+
+    // Initialize and bind Vertex Array Object (VAO) for OpenGL rendering
     m_clothVAO = ngl::vaoFactoryCast<ngl::MultiBufferVAO>(
-        ngl::VAOFactory::createVAO(ngl::multiBufferVAO,GL_TRIANGLES));
+        ngl::VAOFactory::createVAO(ngl::multiBufferVAO, GL_TRIANGLES));
+
     if (!m_clothVAO)
     {
-        std::cerr << "lothVAO is null in Cloth constructor\n";
+        std::cerr << "ClothVAO is null in Cloth constructor\n";
         return;
     }
+
     m_clothVAO->bind();
 
-    // Setup Buffer 0 for Vertex Positions (managed by MultiBufferVAO)
-    m_clothVAO->setData(ngl::MultiBufferVAO::VertexData(m_currPos.size() * sizeof(ngl::Vec3), m_currPos[0].m_x));
+    // Allocate and upload vertex position data to GPU
+    m_clothVAO->setData(
+        ngl::MultiBufferVAO::VertexData(
+            m_currPos.size() * sizeof(ngl::Vec3),
+            m_currPos[0].m_x  ///< Use the memory address of the first Vec3 (x component)
+            )
+        );
 
-    // Setup EBO (Element Buffer Object for indices)
+    // Generate and upload index buffer for triangles (Element Buffer Object)
     glGenBuffers(1, &m_ebo);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_ebo);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, m_triIds.size() * sizeof(GLuint), m_triIds.data(), GL_STATIC_DRAW);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER,
+                 m_triIds.size() * sizeof(GLuint),
+                 m_triIds.data(),
+                 GL_STATIC_DRAW);
 
-    // Setup VBO for Normals (m_normalVBO - we manage this one manually with the VAO)
+    // Generate and allocate buffer for normals (updated every frame)
     glGenBuffers(1, &m_normalVBO);
     glBindBuffer(GL_ARRAY_BUFFER, m_normalVBO);
-    glBufferData(GL_ARRAY_BUFFER, m_normals.size() * sizeof(ngl::Vec3), nullptr, GL_DYNAMIC_DRAW); // Initialize with null data for dynamic updates
+    glBufferData(GL_ARRAY_BUFFER,
+                 m_normals.size() * sizeof(ngl::Vec3),
+                 nullptr,              ///< Initially empty; will be filled per frame
+                 GL_DYNAMIC_DRAW);
 
+    // Clean up OpenGL state
     m_clothVAO->unbind();
-    glBindBuffer(GL_ARRAY_BUFFER, 0); // Unbind the VBO after VAO unbind
-    // EBO remains bound to the VAO state, no need to unbind GL_ELEMENT_ARRAY_BUFFER here generally.
-
-    //calculateNormals(); // Calculate initial normals
-
+    glBindBuffer(GL_ARRAY_BUFFER, 0);       ///< Unbind VBO to leave state clean
 }
 
-
+/// @brief Generates particle positions for the cloth grid.
+/// @details Initializes each particle in a regular grid layout in the XZ plane,
+///          centered at the origin. Each particle is given an initial position,
+///          velocity, and inverse mass.
+/// @note Called during construction before constraints and rendering are set up.
 void Cloth::generateMesh()
 {
-
-
-    //make particle grid, make functiyon?
-    for (auto _xi = 0; _xi <= m_numX; ++_xi)
+    for (auto x = 0; x <= m_numX; ++x)
     {
-        for (auto _yi = 0; _yi <= m_numY; ++_yi)
+        for (auto y = 0; y <= m_numY; ++y)
         {
-            auto _id = _xi * (m_numY + 1) + _yi;
-            m_currPos[_id].set((-static_cast<float>(m_numX) * 0.5f + _xi) * m_spacing, static_cast<float>(m_yOffset), (-static_cast<float>(m_numY) * 0.5f + _yi) * m_spacing);
-            m_vel[_id].set(0.0f, 0.0f, 0.0f);
-            m_invMass[_id] = 1.0f;
+            // Compute the 1D index in the particle array
+            size_t particleIndex = x * (m_numY + 1) + y;
+
+            // Compute position in the XZ plane, centered around origin
+            m_currPos[particleIndex].set(
+                (-static_cast<float>(m_numX) * 0.5f + x) * m_spacing,  ///< X position
+                static_cast<float>(m_yOffset),                          ///< Y position (height)
+                (-static_cast<float>(m_numY) * 0.5f + y) * m_spacing    ///< Z position
+                );
+
+            m_vel[particleIndex].set(0.0f, 0.0f, 0.0f); ///< Initialize velocity to zero
+            m_invMass[particleIndex] = 1.0f;            ///< Assign default inverse mass
         }
     }
+}
 
-    addRandomness();
+/// @brief Builds triangle indices for rendering the cloth mesh.
+void Cloth::getTriIndices()
+{
+    int row = m_numY + 1; ///< Number of particles per column
 
+    for (int i = 0; i < m_numX; ++i)
+    {
+        for (int j = 0; j < m_numY; ++j)
+        {
+            unsigned int topLeft     = i     * row + j;
+            unsigned int topRight    = (i+1) * row + j;
+            unsigned int bottomLeft  = i     * row + (j+1);
+            unsigned int bottomRight = (i+1) * row + (j+1);
 
-    m_prevPos= m_currPos;
-    m_restPos=m_currPos;
-
-    //cretae hash
-    m_constraints.makeConstraintPairs();
-    m_constraints.calRestLengths(m_currPos);
-
-
-    //FIND TRINAGLE INDEXES, make a function??
-    //triIds= array for my triangles indexes
-    int row = m_numY + 1;
-    for(int i=0; i<m_numX; ++i) {
-        for(int j=0; j<m_numY; ++j) {
-            unsigned int topLeft     = i    * row + j;
-            unsigned int topRight    = (i+1)* row + j;
-            unsigned int bottomLeft  = i    * row + (j+1);
-            unsigned int bottomRight = (i+1)* row + (j+1);
-            // Tri 1 in quad
+            // Triangle 1 (top-left to bottom-left to top-right)
             m_triIds.push_back(topLeft);
             m_triIds.push_back(bottomLeft);
             m_triIds.push_back(topRight);
-            // Tri 2 in quad
+
+            // Triangle 2 (top-right to bottom-left to bottom-right)
             m_triIds.push_back(topRight);
             m_triIds.push_back(bottomLeft);
             m_triIds.push_back(bottomRight);
@@ -117,374 +144,399 @@ void Cloth::generateMesh()
 }
 
 
+/// @brief Applies a small random displacement (jitter) to all particle positions.
 void Cloth::addRandomness()
 {
+    const float jitter = 0.001f * m_spacing; ///< Small jitter factor based on cloth spacing
 
-    auto jitter = 0.001* m_spacing;
-
-    for (auto &pos : m_currPos) //use this templatye
+    for (auto &position : m_currPos) ///< Iterate over all current particle positions
     {
+        // Generate a random vector in the unit cube [0,1)^3
+        const float randX = static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX);
+        const float randY = static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX);
+        const float randZ = static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX);
 
-        float randX = static_cast<float>(std::rand()) / RAND_MAX; // 0 to 1
-        float randY = static_cast<float>(std::rand()) / RAND_MAX;
-        float randZ = static_cast<float>(std::rand()) / RAND_MAX;
+        // Scale the random vector by the jitter factor
+        const ngl::Vec3 jitterOffset = jitter * ngl::Vec3(randX, randY, randZ);
 
-        ngl::Vec3 jitterVec = jitter * ngl::Vec3(randX, randY, randZ);
-        pos += jitterVec;
+        // Apply the offset to the current position
+        position += jitterOffset;
     }
 }
 
-
-
+/// @brief Performs cloth simulation over a given time step.
+/// @details Applies external forces (gravity, wind), integrates positions using explicit Verlet integration,
+///          solves constraints (including collision with ground and optional object), and updates velocities.
+/// @param[in] _dt Delta time for the simulation step (in seconds).
+/// @param[in] _numSubsteps Number of substeps to divide _dt into (for stability).
+/// @param[in] _objPos Position of the collision object (sphere or capsule).
+/// @param[in] _radius Radius of the collision object.
+/// @param[in] m_noObj Flag indicating whether to disable object collisions.
+/// @param[in] _obj Type of collision object
+/// @note Uses Verlet-style integration and positional-based dynamics. Velocity is updated post-integration.
 void Cloth::simulate(float _dt, size_t _numSubsteps, ngl::Vec3 & _objPos, float & _radius, bool m_noObj, std::string _obj)
 {
-    std::cout<<"weight " << m_clothThickness <<"\n";
-    ngl::Vec3 const gravity(0.0f, -9.81f, 0.0f);
-    auto subDT =_dt / _numSubsteps;
-    auto maxVelocity = 0.2 * m_clothThickness / subDT;  //bigger thickness bigger maxVel
+    std::cout << "Cloth thickness: " << m_clothThickness << "\n";
 
-    //createspatialhash
+    const ngl::Vec3 gravity(0.0f, -9.81f, 0.0f); ///< Constant gravity force
+    const float subDT = _dt / static_cast<float>(_numSubsteps); ///< Substep time delta
+    const float maxVelocity = 0.2f * m_clothThickness / subDT; ///< Velocity cap based on cloth thickness
+
+    // Build spatial hash for neighbor search
     m_hash.buildHash(m_currPos);
-    auto maxDist= maxVelocity * _dt;
+    const float maxDist = maxVelocity * _dt;
     std::tie(m_pFirstAdjId, m_pAdjIds) = m_hash.queryAll(maxDist, m_currPos);
 
-    //per substep & per p
-    for (auto step = 0; step < _numSubsteps; ++step)
+    // Simulation substeps
+    for (size_t step = 0; step < _numSubsteps; ++step)
     {
-        //calWindForce
-        if(m_windTrue)
+        // Wind force computation
+        if (m_windTrue)
         {
             calWindForce();
         }
 
-        for (auto p = 0; p < m_numParticles; ++p)
+        // Particle integration
+        for (size_t p = 0; p < m_numParticles; ++p)
         {
-            if (m_invMass[p]>0) //anchred in space =infitemass= inversemass =0
+            if (m_invMass[p] > 0.0f) // Only update dynamic (non-fixed) particles
             {
                 m_vel[p] += gravity * subDT;
-                if(m_windTrue)
+
+                if (m_windTrue)
                 {
                     m_vel[p] += (m_pWindForce[p] * m_invMass[p]) * subDT;
                 }
 
-                auto c_vel= m_vel[p].length();
-                auto maxVel =  0.2 * m_clothThickness / subDT;
-                if(c_vel>maxVel)
+                // Clamp velocity to avoid instability
+                const float currentVel = m_vel[p].length();
+                const float maxVel = 0.2f * m_clothThickness / subDT;
+                if (currentVel > maxVel)
                 {
-                    m_vel[p] *= maxVel/ c_vel;  // maxVel/c_vel are scalar speeds and make up fatctor to scale
+                    m_vel[p] *= maxVel / currentVel;
                 }
             }
+
+            // Verlet integration
             m_prevPos[p] = m_currPos[p];
             m_currPos[p] += m_vel[p] * subDT;
+
+            // Handle ground collisions
             groundCollisions(p);
         }
 
+        // Solve cloth constraints (distance, bending, etc.)
         m_currPos = m_constraints.solveConstraints(subDT, m_invMass, m_currPos);
+
+        // Inter-particle collision resolution
         solveCollisions();
-        if (m_noObj==false)
+
+        // Optional object collisions (e.g., sphere or capsule)
+        if (!m_noObj)
         {
             objectCollisions(_objPos, _radius, _obj, maxDist);
         }
 
-        //update velocities
-        for(auto p= 0; p < m_numParticles; ++p)
+        // Update velocity based on new positions (post-integration)
+        for (size_t p = 0; p < m_numParticles; ++p)
         {
-            if (m_invMass[p] == 0.0f) continue;
-            m_vel[p]= (m_currPos[p]- m_prevPos[p])/ subDT;
+            if (m_invMass[p] == 0.0f) continue; // Skip fixed particles
+            m_vel[p] = (m_currPos[p] - m_prevPos[p]) / subDT;
         }
-
     }
 }
+
+
+/// @brief Resolves ground collision for a cloth particle.
+/// @param _p Index of the particle.
 
 void Cloth::groundCollisions(int _p)
 {
+    auto p_y = m_currPos[_p].m_y;
+    auto ground_level = 0.5f * m_clothThickness;
 
-    auto p_y = m_currPos[ _p].m_y;
-    auto ground_level= 0.5f *  m_clothThickness;
-    if (m_invMass[ _p]>0) //anchred in space =infitemass= inversemass =0
+    // Only update if the particle is movable
+    if (m_invMass[_p] > 0.0f)
     {
+        // Check if below ground
         if (p_y < ground_level)
         {
-            auto damping = 0.5f; //reduce bounce
-            auto posDiff= m_currPos[_p]-m_prevPos[_p];
-            m_currPos[_p] = m_prevPos[_p] + (posDiff * - damping);
-            m_currPos[_p].m_y=ground_level; //clamp y pos to groun level
+            const float damping = 0.5f;
+            auto posDiff = m_currPos[_p] - m_prevPos[_p];
+
+            // Apply damped bounce and clamp to ground
+            m_currPos[_p] = m_prevPos[_p] + (posDiff * -damping);
+            m_currPos[_p].m_y = ground_level;
         }
     }
 }
 
+
+///@brief Resolves self-collisions between adjacent cloth particles.
+
 void Cloth::solveCollisions()
 {
-    auto thickness2= m_clothThickness * m_clothThickness;
-
+    auto thickness2 = m_clothThickness * m_clothThickness;
 
     for (auto p0 = 0; p0 < m_numParticles; ++p0)
     {
-        if (m_invMass[p0] == 0.0f) continue;
+        if (m_invMass[p0] == 0.0f) continue; // Skip fixed particles
 
         auto first = m_pFirstAdjId[p0];
-        auto last = m_pFirstAdjId[p0+1];
+        auto last = m_pFirstAdjId[p0 + 1];
+
         for (auto i = first; i < last; ++i)
         {
-            auto p1= m_pAdjIds[i];
+            auto p1 = m_pAdjIds[i];
             if (m_invMass[p1] == 0.0f) continue;
 
             auto posDiff = m_currPos[p1] - m_currPos[p0];
             auto dist = posDiff.length();
             auto dist2 = dist * dist;
 
-            if(dist2>thickness2 || dist2 == 0.0) continue;
+            if (dist2 > thickness2 || dist2 == 0.0f) continue;
 
+            // Use rest distance if smaller than cloth thickness
+            auto restDiff = m_restPos[p0] - m_restPos[p1];
+            auto restDist2 = restDiff.lengthSquared();
+            auto minDist = m_clothThickness;
 
-            auto restDiff= m_restPos[p0]- m_restPos[p1];
-            auto restDist= restDiff.length();
-            auto restDist2= restDist* restDist;
-            auto minDist= m_clothThickness;
+            if (dist2 > restDist2) continue;
+            if (restDist2 < thickness2)
+                minDist = std::sqrt(restDist2);
 
-            if(dist2> restDist2) continue;
-
-            if (restDist2<thickness2)
-            {
-                minDist = restDist;
-            }
-
-
-            //pos correction
-            auto scaleF= (minDist- dist)/dist;
+            // Position correction
+            auto scaleF = (minDist - dist) / dist;
             m_currPos[p0] -= posDiff * scaleF * 0.5f;
             m_currPos[p1] += posDiff * scaleF * 0.5f;
 
-            //vel corr
-            auto velDiffp0 = m_currPos[p0] - m_prevPos[p0];
-            auto velDiffp1 = m_currPos[p1] - m_prevPos[p1];
+            // Velocity correction
+            auto velDiff0 = m_currPos[p0] - m_prevPos[p0];
+            auto velDiff1 = m_currPos[p1] - m_prevPos[p1];
+            auto velAvg = (velDiff0 + velDiff1) * 0.5f;
 
-            //avg vel
-            auto velAvg= (velDiffp0 + velDiffp1)* 0.5f;
+            auto corr0 = velAvg - velDiff0;
+            auto corr1 = velAvg - velDiff1;
 
-            //corr vel
-            auto corrVec0= velAvg - velDiffp0;
-            auto corrVec1= velAvg - velDiffp1;
-
-            //friction?
-            auto friction= 0.2f;
-            m_currPos[p0] += corrVec0 * friction;
-            m_currPos[p1] += corrVec1 * friction;
-
-
+            const float friction = 0.2f;
+            m_currPos[p0] += corr0 * friction;
+            m_currPos[p1] += corr1 * friction;
         }
-
-
     }
 }
 
-ngl::Vec3 Cloth::closestPointOnTriangle(const ngl::Vec3& P, const ngl::Vec3& A, const ngl::Vec3& B, const ngl::Vec3& C)
-{
 
-    auto AB = B - A;
-    auto AC = C - A;
-    auto AP = P - A;
-              // Compute dot products
+/// @brief Finds the closest point on triangle ABC to point P.
+/// @param _P The point to test.
+/// @param _A First triangle vertex.
+/// @param _B Second triangle vertex.
+/// @param _C Third triangle vertex.
+/// @return Closest point on triangle to _P.
+ngl::Vec3 Cloth::closestPointOnTriangle(const ngl::Vec3& _P, const ngl::Vec3& _A, const ngl::Vec3& _B, const ngl::Vec3& _C)
+{
+    auto AB = _B - _A;
+    auto AC = _C - _A;
+    auto AP = _P - _A;
+
     float d1 = AB.dot(AP);
     float d2 = AC.dot(AP);
-              // Check if P is in vertex region outside A
+
+    // Region A
     if (d1 <= 0.0f && d2 <= 0.0f)
-        return A;
-           // Check if P is in vertex region outside B
-    auto BP = P - B;
-    auto d3 = AB.dot(BP);
-    auto d4 = AC.dot(BP);
+        return _A;
+
+    auto BP = _P - _B;
+    float d3 = AB.dot(BP);
+    float d4 = AC.dot(BP);
+
+    // Region B
     if (d3 >= 0.0f && d4 <= d3)
-        return B;
-           // Check if P is in edge region of AB
-    auto vc = d1 * d4 - d3 * d2;
+        return _B;
+
+    // Edge AB
+    float vc = d1 * d4 - d3 * d2;
     if (vc <= 0.0f && d1 >= 0.0f && d3 <= 0.0f)
     {
         float v = d1 / (d1 - d3);
-    return A + v * AB;
+        return _A + v * AB;
     }
 
- // Check if P is in vertex region outside C
-   auto CP = P - C;
-   auto d5 = AB.dot(CP);
-   auto d6 = AC.dot(CP);
-   if (d6 >= 0.0f && d5 <= d6)
-     return C;
+    auto CP = _P - _C;
+    float d5 = AB.dot(CP);
+    float d6 = AC.dot(CP);
 
-  // Check if P is in edge region of AC
-   auto vb = d5 * d2 - d1 * d6;
-   if (vb <= 0.0f && d2 >= 0.0f && d6 <= 0.0f)
-   {
-     auto w = d2 / (d2 - d6);
-   return A + w * AC;
-   }
+    // Region C
+    if (d6 >= 0.0f && d5 <= d6)
+        return _C;
 
- // Check if P is in edge region of BC
-   auto va = d3 * d6 - d5 * d4;
-   if (va <= 0.0f && (d4 - d3) >= 0.0f && (d5 - d6) >= 0.0f)
-   {
-     auto w = (d4 - d3) / ((d4 - d3) + (d5 - d6));
-   return B + w * (C - B);
-   }
+    // Edge AC
+    float vb = d5 * d2 - d1 * d6;
+    if (vb <= 0.0f && d2 >= 0.0f && d6 <= 0.0f)
+    {
+        float w = d2 / (d2 - d6);
+        return _A + w * AC;
+    }
 
- // P is inside face region. Compute barycentric coordinates (u, v, w)
-   auto denom = 1.0f / (va + vb + vc);
-   auto v = vb * denom;
-   auto w = vc * denom;
-   return A + AB * v + AC * w;
+    // Edge BC
+    float va = d3 * d6 - d5 * d4;
+    if (va <= 0.0f && (d4 - d3) >= 0.0f && (d5 - d6) >= 0.0f)
+    {
+        float w = (d4 - d3) / ((d4 - d3) + (d5 - d6));
+        return _B + w * (_C - _B);
+    }
 
+    // Inside face region
+    float denom = 1.0f / (va + vb + vc);
+    float v = vb * denom;
+    float w = vc * denom;
+
+    return _A + AB * v + AC * w;
 }
 
-void Cloth::objectCollisions(ngl::Vec3 & _objPos, float & _radius,  std::string _obj, float maxDist )
- {
-     auto offset= 0.9f;
 
-    if(_obj== "SPHERE")
+/// @brief Handles collision between cloth particles and an object (sphere or torus).
+/// @param _objPos Position of the object.
+/// @param _radius Radius of the object (for sphere).
+/// @param _obj Type of object: "SPHERE" or "TORUS".
+/// @param _maxDist Maximum query distance (used for torus triangle hashing).
+void Cloth::objectCollisions(ngl::Vec3& _objPos, float& _radius, std::string _obj, float _maxDist)
+{
+    const float offset = 0.3f;
+
+    // Sphere collision
+    if (_obj == "SPHERE")
     {
-
         for (size_t i = 0; i < m_numParticles; ++i)
         {
             if (m_invMass[i] > 0.0f)
             {
-
-
                 auto dir = m_currPos[i] - _objPos;
-                auto dist = dir.length();
+                float dist = dir.length();
+
                 if (dist < _radius + m_clothThickness + offset)
                 {
                     dir.normalize();
-                     auto penetration = _radius + m_clothThickness + offset - dist;
+                    float penetration = _radius + m_clothThickness + offset - dist;
                     m_currPos[i] += dir * penetration;
 
-                                // dampen velocity
+                    // Dampen velocity
                     auto vel = m_currPos[i] - m_prevPos[i];
                     m_prevPos[i] = m_currPos[i] - vel * 0.5f;
-
                 }
-
             }
         }
     }
-    if(_obj== "TORUS")
-    {
-        std::vector<ngl::Vec3> triangleCenters;
 
+    // Torus collision
+    if (_obj == "TORUS")
+    {
+        // Precompute triangle centers
+        std::vector<ngl::Vec3> triangleCenters;
         triangleCenters.reserve(m_torusTriangles.size());
-        for(const auto& tri : m_torusTriangles)
+
+        for (const auto& tri : m_torusTriangles)
         {
             ngl::Vec3 center = (tri[0] + tri[1] + tri[2]) / 3.0f;
             triangleCenters.push_back(center);
         }
 
-        // Create a separate hash for triangle centers with appropriate size
+        // Build hash for fast triangle lookup
         Hash triangleHash(m_clothThickness * 5.0f);
         triangleHash.buildHash(triangleCenters);
 
-        maxDist+=1.2;
-        // Use the new hash to query all particles against triangle centers
+        _maxDist += 1.2f;
+
+        // Query particle-triangle proximity
         std::vector<int> triFirstAdjId;
         std::vector<int> triAdjIds;
-        std::tie(triFirstAdjId, triAdjIds) = triangleHash.queryAll(maxDist, m_currPos);
+        std::tie(triFirstAdjId, triAdjIds) = triangleHash.queryAll(_maxDist, m_currPos);
 
-        // For each particle
-        for(size_t i = 0; i < m_numParticles; ++i)
+        for (size_t i = 0; i < m_numParticles; ++i)
         {
-            if (m_invMass[i] <= 0.0f) continue; // Skip fixed particles
+            if (m_invMass[i] <= 0.0f) continue;
 
-            // Get the query results
             int queryStart = triFirstAdjId[i];
-            int queryEnd = triFirstAdjId[i+1];
+            int queryEnd = triFirstAdjId[i + 1];
 
-            // Check only nearby triangles
-            for(int q = queryStart; q < queryEnd; ++q)
+            for (int q = queryStart; q < queryEnd; ++q)
             {
                 int triIdx = triAdjIds[q];
+                if (triIdx < 0 || triIdx >= static_cast<int>(m_torusTriangles.size())) continue;
 
-                if(triIdx >= 0 && triIdx < m_torusTriangles.size())
+                const auto& tri = m_torusTriangles[triIdx];
+
+                // Compute closest point on triangle
+                auto closestP = closestPointOnTriangle(m_currPos[i], tri[0], tri[1], tri[2]);
+                auto dir = m_currPos[i] - closestP;
+                float dist = dir.length();
+
+                if (dist < m_clothThickness + offset)
                 {
-                    const auto& tri = m_torusTriangles[triIdx];
+                    dir.normalize();
+                    float penetration = m_clothThickness + offset - dist;
+                    m_currPos[i] += dir * penetration;
 
-                    // Your existing closest point and collision code
-                    auto v0 = tri[0];
-                    auto v1 = tri[1];
-                    auto v2 = tri[2];
-
-                    auto closestP = closestPointOnTriangle(m_currPos[i], v0, v1, v2);
-                    auto dir = m_currPos[i] - closestP;
-                    auto dist = dir.length();
-
-                    if (dist < m_clothThickness + offset)
-                    {
-                        // Collision response
-                        dir.normalize();
-                        auto penetration = m_clothThickness + offset - dist;
-                        m_currPos[i] += dir * penetration;
-
-                        // Dampen velocity
-                        auto vel = m_currPos[i] - m_prevPos[i];
-                        m_prevPos[i] = m_currPos[i] - vel * 0.5f;
-                    }
+                    // Dampen velocity
+                    auto vel = m_currPos[i] - m_prevPos[i];
+                    m_prevPos[i] = m_currPos[i] - vel * 0.5f;
                 }
             }
         }
     }
-
-    if(_obj==" TRIANGLE")
-    {
-
-
-    }
 }
 
+/// @brief Calculates vertex and face normals for the cloth mesh.
 void Cloth::calculateNormals()
 {
-    // zeros
+    // Zero out all normal vectors
     std::fill(m_normals.begin(), m_normals.end(), ngl::Vec3(0.0f, 0.0f, 0.0f));
     std::fill(m_faceNormals.begin(), m_faceNormals.end(), ngl::Vec3(0.0f, 0.0f, 0.0f));
 
-    // Iterate over all triangles
+    // Iterate through all triangle faces
     for (size_t i = 0; i < m_triIds.size(); i += 3)
     {
-        // Get the indices of the vertices for this triangle
+
         GLuint id0 = m_triIds[i];
         GLuint id1 = m_triIds[i + 1];
         GLuint id2 = m_triIds[i + 2];
+
 
         auto p0 = m_currPos[id0];
         auto p1 = m_currPos[id1];
         auto p2 = m_currPos[id2];
 
+
         ngl::Vec3 edge1 = p1 - p0;
         ngl::Vec3 edge2 = p2 - p0;
-
         ngl::Vec3 unNormFaceNormal = edge1.cross(edge2);
-        //faceNormal.normalize();
 
-        // Store per-face normal
+
         m_faceNormals[i / 3] = unNormFaceNormal;
 
-        // Accumulate for vertex normals
+
         m_normals[id0] += unNormFaceNormal;
         m_normals[id1] += unNormFaceNormal;
         m_normals[id2] += unNormFaceNormal;
     }
 
-    // Normalize vertex normals
-    for (auto &n : m_normals)
+    // Normalize all vertex normals
+    for (auto& n : m_normals)
+    {
         n.normalize();
+    }
 }
 
 
+/// @brief Calculates wind force on each cloth particle.
 void Cloth::calWindForce()
 {
-    double scaledStrength = m_windStrength/1+ m_clothThickness; //1000.0f
-
-    ngl::Vec3 windVel = m_windDir* scaledStrength ;
-
-    std::fill( m_pWindForce.begin(),  m_pWindForce.end(), ngl::Vec3(0.0f, 0.0f, 0.0f));
-
+    // Scale wind strength based on cloth thickness
+    double scaledStrength = m_windStrength / (1.0 + m_clothThickness);
+    ngl::Vec3 windVel = m_windDir * scaledStrength;
+    std::fill(m_pWindForce.begin(), m_pWindForce.end(), ngl::Vec3(0.0f, 0.0f, 0.0f));
     calculateNormals();
 
-
+    // Loop through each triangle
     for (size_t tri = 0; tri < m_triIds.size(); tri += 3)
     {
         auto id0 = m_triIds[tri];
@@ -493,103 +545,108 @@ void Cloth::calWindForce()
 
         ngl::Vec3 unnormalized_face_normal = m_faceNormals[tri / 3];
 
-        // Calculate the actual face area using the length of the unnormalized normal
         float faceArea = unnormalized_face_normal.length() * 0.5f;
 
-        // Create a normalized version of the face normal for dot product and force direction
         ngl::Vec3 normalized_face_normal = unnormalized_face_normal;
-        // Add a check for zero-length normal to prevent division by zero if triangle is degenerate
         if (unnormalized_face_normal.lengthSquared() > std::numeric_limits<float>::epsilon())
         {
             normalized_face_normal.normalize();
         }
         else
         {
-            // Handle degenerate triangle case, e.g., by applying no wind force or logging an error
-            normalized_face_normal.set(0.0f, 0.0f, 0.0f); // Or continue to next triangle
+            // Degenerate triangle: skip force calculation
+            normalized_face_normal.set(0.0f, 0.0f, 0.0f);
         }
 
         auto avgTriVel = (m_vel[id0] + m_vel[id1] + m_vel[id2]) / 3.0f;
         auto relativeWindVel = windVel - avgTriVel;
 
-        // Use the NORMALIZED face normal for the dot product
+        // Compute wind force factor based on normal direction
         auto forceFactor = relativeWindVel.dot(normalized_face_normal);
 
         if (forceFactor > 0.0f)
         {
-            // Apply force proportional to faceArea, in the direction of the NORMALIZED face normal
+            // Calculate total wind force on triangle
             auto perTriForce = faceArea * normalized_face_normal * forceFactor;
-            auto perParticleForce = perTriForce / 3.0f;
 
+            // Distribute force evenly among triangle's vertices
+            auto perParticleForce = perTriForce / 3.0f;
             m_pWindForce[id0] += perParticleForce;
             m_pWindForce[id1] += perParticleForce;
             m_pWindForce[id2] += perParticleForce;
         }
     }
-
 }
 
+/// @brief Sets the wind direction vector.
+/// @param value The new wind direction.
 void Cloth::setWindDir(ngl::Vec3 value)
 {
     m_windDir = value;
 }
 
+/// @brief Enables or disables wind interaction.
+/// @param ticked True to enable wind, false to disable.
 void Cloth::setWind(bool ticked)
 {
-    if (ticked)
-    {
-        m_windTrue=true;
-    }
-    else m_windTrue=false;
+    m_windTrue = ticked;
 }
 
+/// @brief Sets the wind strength affecting the cloth.
+/// @param value Integer value representing wind strength.
 void Cloth::setWindStrength(int value)
 {
-    m_windStrength= value;
+    m_windStrength = value;
 }
 
+/// @brief Sets the physical thickness of the cloth for collision and force calculations.
+/// @param value Floating point cloth thickness.
 void Cloth::setThickness(float value)
 {
-    m_clothThickness=value;
+    m_clothThickness = value;
 }
 
+/// @brief Enables or disables a hanging cloth simulation.
+/// If enabled, pins the far left and far right corners to create a hanging effect.
 void Cloth::setHanging(bool ticked)
 {
     if (ticked)
     {
-        m_hanging= true;
+        m_hanging = true;
         int row = m_numY + 1;
         int farLeftIndex = 0;
         int farRightIndex = (m_numX) * row;
-        //std::
-        m_invMass[farLeftIndex]= 0.0f;
+        m_invMass[farLeftIndex] = 0.0f;
         m_invMass[farRightIndex] = 0.0f;
-        m_vel[farLeftIndex].set( 0.0f, 0.0f, 0.0f);
-        m_vel[farRightIndex].set( 0.0f, 0.0f, 0.0f);
+        m_vel[farLeftIndex].set(0.0f, 0.0f, 0.0f);
+        m_vel[farRightIndex].set(0.0f, 0.0f, 0.0f);
     }
     else
     {
-        m_hanging =false;
+        m_hanging = false;
         std::fill(m_invMass.begin(), m_invMass.end(), 1.0f);
     }
 }
 
-void Cloth::getTriangles(std::vector<std::array<ngl::Vec3, 3>>& torusTriangles )
+/// @brief Sets triangle geometry from a torus for collision detection.
+/// @param torusTriangles A vector of triangle vertices used for collision.
+void Cloth::getTriangles(std::vector<std::array<ngl::Vec3, 3>>& _torusTriangles)
 {
-    m_torusTriangles= torusTriangles;
-    std::cout << "Received " << m_torusTriangles.size() << " triangles for collision" << std::endl;
+    m_torusTriangles = _torusTriangles;
 }
 
+/// @brief Resets the cloth to its initial rest state.
 void Cloth::resetCloth()
 {
     m_currPos = m_restPos;
     m_prevPos = m_restPos;
     std::fill(m_normals.begin(), m_normals.end(), ngl::Vec3(0.0f, 0.0f, 0.0f));
-    std::fill(m_faceNormals.begin(), m_faceNormals.end(), ngl::Vec3(0.0f,0.0f,0.0f));
+    std::fill(m_faceNormals.begin(), m_faceNormals.end(), ngl::Vec3(0.0f, 0.0f, 0.0f));
     std::fill(m_vel.begin(), m_vel.end(), ngl::Vec3(0.0f, 0.0f, 0.0f));
-
 }
 
+/// @brief Renders the cloth mesh using OpenGL.
+/// Updates vertex and normal buffers and issues draw calls.
 void Cloth::render()
 {
     calculateNormals();
@@ -601,26 +658,26 @@ void Cloth::render()
     }
 
     m_clothVAO->bind();
-    // Update and set up Positions (using MultiBufferVAO for buffer 0, attribute location 0)
+
+    // Upload current positions to buffer 0 (attribute 0)
     m_clothVAO->setData(0, ngl::MultiBufferVAO::VertexData(
-                             m_currPos.size() * sizeof(ngl::Vec3),
-                             m_currPos[0].m_x));
+                               m_currPos.size() * sizeof(ngl::Vec3),
+                               m_currPos[0].m_x));
     m_clothVAO->setVertexAttributePointer(0, 3, GL_FLOAT, 0, 0);
     glEnableVertexAttribArray(0);
 
-    // Update and set up Normals (manually using m_normalVBO for attribute location 1)
+    // Upload current normals to attribute 1
     glBindBuffer(GL_ARRAY_BUFFER, m_normalVBO);
     glBufferSubData(GL_ARRAY_BUFFER, 0, m_normals.size() * sizeof(ngl::Vec3), &m_normals[0].m_x);
-    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 0, nullptr); // Attribute location 1 for normals
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 0, nullptr);
     glEnableVertexAttribArray(1);
 
-    // EBO is already bound to the VAO from the constructor (glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);)
+    // Draw triangles using element buffer
     glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(m_triIds.size()), GL_UNSIGNED_INT, nullptr);
 
-    // Disable attribute arrays
+    // Cleanup
     glDisableVertexAttribArray(0);
     glDisableVertexAttribArray(1);
-
     m_clothVAO->unbind();
-    glBindBuffer(GL_ARRAY_BUFFER, 0); // Unbind VBO after VAO unbind
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
 }
