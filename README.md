@@ -182,8 +182,11 @@ My code reached its most significant evolution with the addition of Qt buttons, 
 The videos below demonstrate my cloth simulation and UI.
 
 [Hanging_cloth_parameter_change_examples.webm](https://github.com/user-attachments/assets/119d82ce-669f-4bd8-aa16-aa58889f6633)
+
 [Cloth_on_sphere_wind_demonstration.webm](https://github.com/user-attachments/assets/f6d3bc5b-a5d0-48ed-9218-6ff65006bb96)
+
 [Start_simulation_examples.webm](https://github.com/user-attachments/assets/6f800b36-6584-4997-8252-e37bbb6cac6b)
+
 
 ---
 ##### Reflection 
