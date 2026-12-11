@@ -63,14 +63,14 @@ Classes:
 
 `NGLSceneMouseControls:` Handles mouse interaction for NGLScene, enabling camera control.
 
+
+
 ---
-#### Key formula 
+#### Key concepts of XPBD
 
-Key concepts of XPBD=
+- Adding compliances to constraints. The lower the compliance, the stiffer the constraint. Following Müller's guide, my compliances are: bending = 1.0f, stretch = 0.0f, shear = 0.0001f.
 
-- Adding compliances to constraints. The lower the compliance the stiffer the constraint. Following Müller's guide, my compliances are: bending= 1.0f, stretch = 0.0f, shear = 0.0001.
-
-- Lagrange multiplier for correction amount
+- A Lagrange multiplier sets the size of each correction
 
  λ -  αlpha =dt^2 / compliance   
 
@@ -93,10 +93,10 @@ w represents inverse mass
 To efficiently find neighbouring particles and reduce the computational cost I opted for spatial hashing, for speed and scalability.
 
 Approach:
-1. The spatial hash grid `m_hash` is initialised using `m_spacing` to determine cell size.
-2. Build hash every simulation step, inserting all particles into the hash grid.
-3. Then query all nearby particle pairs within `maxDist` and store adjacency info in `m_pFirstAdjId` and `m_pAdjIds`
-4. In Cloth `solveCollisions()`, use this info to iterate through these adjacency lists to resolve self-collisions between nearby particles.
+1. The hash grid m_hash is initialised, with m_spacing as the cell size.
+2. Every simulation step, the hash is rebuilt with all particles inserted.
+3. Nearby particle pairs within maxDist are queried and stored in m_pFirstAdjId and m_pAdjIds.
+4. Cloth::solveCollisions() iterates through these lists to resolve self-collisions.
   
 ![spatial_hash_10_nn4gqx](https://github.com/user-attachments/assets/20155f01-9156-4513-8b21-58f338d886aa)
 
