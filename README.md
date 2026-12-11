@@ -1,17 +1,17 @@
 
-## Cloth Simulation
+## XPBD Cloth Simulation in C++
 
 ### Introduction
 
-This project demonstrates a cloth simulation with real time features of wind adjustment, object and hanging status. It uses Extended Position Based Dynamics, Spatial Hashing, Substepping, and concept of applying maximal velocity as its core concepts. 
+This project demonstrates a cloth simulation with real-time features of wind adjustment, object and hanging status. It uses Extended Position-Based Dynamics, Spatial Hashing, Substepping, and concept of applying maximal velocity as its core concepts.
 
 ---
 ## Research
-In my research for constructing a cloth simulation, the most valuable were the findings of Matthias Müller examining Extended Position Based Dynamics (XPBD) and self-collision methods. These make up my mathematical base and were therefore influential in my code design and structure. Müller highlighted drawbacks of Force, Impulse and Positon Based Dynamics and presenting XPBD as a more successful method with the implementation of compliance and scaling by the timestep. 
+In my research for constructing a cloth simulation, the most valuable were the findings of Matthias Müller examining Extended Position-Based Dynamics (XPBD) and self-collision methods. These make up my mathematical base and were therefore influential in my code design and structure. Müller highlighted drawbacks of Force, Impulse and Positon Based Dynamics and presented XPBD as a more successful method with the implementation of compliance and scaling by the timestep. 
 
 > References [Müller on Cloth Self-Collisions](https://matthias-research.github.io/pages/tenMinutePhysics/15-selfCollision.pdf)   &    [Müller on XPBD](https://matthias-research.github.io/pages/tenMinutePhysics/09-xpbd.pdf)
 > 
-Matthew Fisher presents closely related research, including the idea of applying a "maximal stretch." His work was especially helpful in troubleshooting issues where my cloth intersected both itself and other objects, despite my implementation of what seemed to be the correct equations. One useful analogy he offered was in cloth-cloth collisions: "we can set the radius of a marble larger than the distance between two vertices" something I initially thought wasn’t valid. Previously, I had constrained my particle radius to be at most half the spacing between vertices, and avoided increasing spacing too much for visual reasons. However, increasing `m_clothThickness` to be greater than ` m_spacing / 2 ` significantly reduced both self-collisions and object intersections, as demonstrated in the images below.
+Matthew Fisher presents closely related research, including the idea of applying a "maximal stretch." His work was especially helpful in troubleshooting issues where my cloth intersected both itself and other objects, despite my implementation of what seemed to be the correct equations. One useful analogy he offered was in cloth-cloth collisions: "we can set the radius of a marble larger than the distance between two vertices", something I initially thought wasn’t valid. Previously, I had constrained my particle radius to be at most half the spacing between vertices, and avoided increasing spacing too much for visual reasons. However, increasing `m_clothThickness` to be greater than ` m_spacing / 2 ` significantly reduced both self-collisions and object intersections, as demonstrated in the images below.
 
 > Reference [Matthew Fisher on Cloth Collisions]( https://graphics.stanford.edu/~mdfisher/cloth.html)
 
@@ -25,11 +25,11 @@ David Baraff and Andrew Witkin propose a cloth–cloth collision separation solu
 
 Another solution involves collision prediction and velocity-based correction. This approach revolves around a "time jump", of predicting future collisions and then adjusting magnitudes and velocities in advance to prevent them. However, this method is noted as being very time-consuming.
 
-Carmen Cincotti also utilizes Müller’s XPBD framework but presents it with more descriptive, step-by-step explanations. For example, as shown in the photos below, he explains the use of the equation `d_coll = min(2r_p, d_rest)` to avoid a jerky simulation.
+Carmen Cincotti also utilizes Müller’s XPBD framework but presents it with more descriptive, step-by-step explanations. For example, as shown in the photo below, he explains the use of the equation `d_coll = min(2r_p, d_rest)` to avoid a jerky simulation.
 
 ![image](https://github.com/user-attachments/assets/8ae40c8b-cc44-40a7-9581-1bce57998287)
 
-Furthermore, he provides psuedocode for the Verlet Integration of each particle to calculate velocities. 
+Furthermore, he provides pseudocode for the Verlet Integration of each particle to calculate velocities. 
 
 `v1​=(x1​−p1​)/h`
 `v2​=(x2​−p2​)/h`
@@ -49,26 +49,26 @@ Furthermore, he provides psuedocode for the Verlet Integration of each particle 
 
 My Classes are:
 
-`Cloth:` Manages mesh initilisation, implements physics and handles collision 
+`Cloth:` Manages mesh initialisation, implements physics and handles collision 
 
-`Constraints:` Builds constraints between verticies and solves constraints on run time
+`Constraints:` Builds constraints between vertices and solves constraints at runtime
 
 `Hash:` Creates a spatial Hash to enable efficient neighbour searching 
 
 `MainWindow:` Manages the Qt GUI and connects UI elements to simulation and rendering functions
 
-`Torus:` Uses NGLS VAOPrimitives code, and generates the geometry for a 3D torus shape and uploads it to the GPU and returns triangle data
+`Torus:` Uses NGL's VAOPrimitives code, and generates the geometry for a 3D torus shape and uploads it to the GPU and returns triangle data
 
 `NGLScene:` Acts as the primary OpenGL rendering and simulation handler for a cloth simulation application with PBR (Physically-Based Rendering) lighting
 
-`NGLSCeneMouseControls:`This code handles mouse interaction for the NGLScene class, enabling user-driven camera control
+`NGLSceneMouseControls:`This code handles mouse interaction for the NGLScene class, enabling user-driven camera control
 
 ---
 #### Key formula 
 
-A key concept of XPBD=
+Key concepts of XPBD=
 
-- Adding compliances to constraints. The lower the compliance the stiffer the constraint. Following Mullers guide, my compliances are: bending= 1.0f, stretch = 0.0f, shear = 0.0001.
+- Adding compliances to constraints. The lower the compliance the stiffer the constraint. Following Müller's guide, my compliances are: bending= 1.0f, stretch = 0.0f, shear = 0.0001.
 
 - Lagrange multiplier for correction amount
 
@@ -84,17 +84,17 @@ These are represented in the solveConstraints() function as:
 
 w represents inverse mass 
 
-- Gauss-Seidel over Jacobi Solver, meaning my constraints are solved sequentially and iteratively. So my code immediately applies the  correction scalar to particle positions before moving to the next constraint.
+- A Gauss–Seidel solver rather than Jacobi, meaning my constraints are solved sequentially and iteratively. So my code immediately applies the  correction scalar to particle positions before moving to the next constraint.
 
 - Velocities are updated after constraints adjust positions
 ---
 ##### Spatial Hashing
 
-To efficiently find neighboring particles and reduce the computational cost I opted for spatial hashing, for speed and scalability.
+To efficiently find neighbouring particles and reduce the computational cost I opted for spatial hashing, for speed and scalability.
 
 Approach:
-1. The spatial hash grid `m_hash` is initialized using `m_spacing` to determine cell size.
-2. Build hash every simulation step, inseting all particles into the hash grid.
+1. The spatial hash grid `m_hash` is initialised using `m_spacing` to determine cell size.
+2. Build hash every simulation step, inserting all particles into the hash grid.
 3. Then query all nearby particle pairs within `maxDist` and store adjacency info in `m_pFirstAdjId` and `m_pAdjIds`
 4. In Cloth `solveCollisions()`, use this info to iterate through these adjacency lists to resolve self-collisions between nearby particles.
   
@@ -117,14 +117,14 @@ The equation below is the quadratic drag force model that my wind function is ba
 Key concept consist of generating a wind force and projecting it onto the direction the triangle is facing. The orientation and area of the triangle therefore determines the magnitude and direction of the applied force.
 
 1. Scale wind based on cloth thickness
-2. Calulate face normals
+2. Calculate face normals
 3. Compute triangle face normals, for aerodynamic drag calculation
 4. Calculate Triangle Area and Normal
 5. Compute Relative Wind Velocity
 6. Project Wind onto the Face Normal
-7. Apply Wind Force if trianagle is facing the the Wind
-8. Calculate a force vector proportional to area and exposure.
-9. Distribute the Force to each vertice
+7. Apply Wind Force if triangle is facing the Wind
+8. Calculate a force vector proportional to area and exposure
+9. Distribute the Force to each vertex
 
    
 ![Screenshot from 2025-05-21 01-57-59](https://github.com/user-attachments/assets/ac228841-8bb3-4df7-b37f-931ed476d5dd)
@@ -135,13 +135,13 @@ Key concept consist of generating a wind force and projecting it onto the direct
 - Curling sides of cloth as demonstrated below. The error resulted from incorrect indexing of arrays.
 ![Screenshot from 2025-05-20 14-27-44](https://github.com/user-attachments/assets/3f3d8982-138a-4dbf-abdc-52b3ddd4e0e2)
 
-- Cloth self-collisons
+- Cloth self-collisions
 As explained previously, a low cloth thickness caused frequent self-collisions. Increasing the thickness helped reduce these issues, but did not completely eliminate occasional "flickers" in the mesh. Furthermore, the increased thickness negatively impacted the frame rate. This remains an area for further improvement.
 
-- Torus Collisons
+- Torus Collisions
 I replicated the NGL::VAOPrimitives function to create the Torus VAO, adapting it to also store the torus's triangle geometry on the CPU side in m_torusTriangles, which I use for collision detection.
 
-Initially, I attempted per-triangle collision detection, but it was too slow. To improve performance, I reused my existing infrastructure by creating a new spatial hash instance to hold collision data for the torus. While some interaction occurred, the cloth appeared to stick and bulge in random places on the torus . None of the solutions I experimented with were fully successful. I therefore have removed this from the runtime for now.
+Initially, I attempted per-triangle collision detection, but it was too slow. To improve performance, I reused my existing infrastructure by creating a new spatial hash instance to hold collision data for the torus. While some interaction occurred, the cloth appeared to stick and bulge in random places on the torus. None of the solutions I experimented with were fully successful. I therefore have removed this from the runtime for now.
     
     `std::vector<std::array<Vec3, 3>> m_torusTriangles;
     ngl::Transformation m_torusTriTransform;
@@ -163,23 +163,23 @@ Initially, I attempted per-triangle collision detection, but it was too slow. To
 ---
 ##### Code evolution
 
-1. Grid of Particles falling to gravity
+1. Grid of Particles falling under gravity
 2. Floor collisions
 3. PBR shaders 
-4. XBPD and self collisions
+4. XPBD and self-collisions
 5. Object collisions
 6. Qt addition
 7. Reset function and functions to enable User and UI communication
 8. Wind
 9. Hanging Cloth
-10. Wind Coontrols
+10. Wind Controls
    
 My code reached its most significant evolution with the addition of Qt buttons, signals, and slots. Most parameters are now gathered in Cloth.cpp using getter and setter functions connected to the UI, or used directly in NGLScene. This shift changed my code design by introducing many smaller functions and member variables. To avoid excessive function buildup, I used signal-gathering functions. For example, the getPBR() function in MainWindow.cpp collects all PBR parameters from the UI spin boxes and passes them to updatePBR(), which initializes the relevant PBR members in the NGLScene class for use in paintGL(). This approach avoids the need for a separate function for each individual parameter.
 
 ---
-#### Final Oputput 
+#### Final Output 
 
-Please see the videos below to demonstrate my cloth simulation and UI.
+The videos below demonstrate my cloth simulation and UI.
 
 [Screencast from 21-05-25 01:53:45.webm](https://github.com/user-attachments/assets/840366f0-7e12-46a2-b687-1eeee6b83226)
 
@@ -192,14 +192,14 @@ Please see the videos below to demonstrate my cloth simulation and UI.
 ---
 ##### Reflection 
 
-As my first C++, OpenGL and Qt project there are many aspects I am very happy with. Especially visually the real time implementation and toggling of wind direction, strength and hanging of the cloth. However, there are a few things id improve in my work flow and also in my outcome. The addition of Qt UI window to my code massively altered my workflow and also code design. Being able to see parameter value impact in real time sped up error handling. In the example above of discovering my cloth-cloth collisions was being limited by my small cloth thickness value, being able to add this button and see what value was suitable was very helpful. Therefore, in reflection I would set up my UI controls and slots a lot sooner in my to reduce code alterations and help with understanding parameter changes. Going forward, I would focus on structuring my code in a more organized way and applying closer to object-oriented principles like those in SOLID. This would help improve maintainability and make future changes easier to implement.
+As my first C++, OpenGL and Qt project there are many aspects I am very happy with. Especially visually, the real-time implementation and toggling on and off wind, its direction, strength, and hanging of the cloth is satisfying to view. However, there are a few things I'd improve in my workflow and also in my outcome. The addition of Qt UI window to my code massively altered my workflow and also code design. Being able to see parameter value impact in real time sped up error handling. In the example above of discovering my cloth-cloth collisions was being limited by my small cloth thickness value, being able to add this button and see what value was suitable was very helpful. Therefore, in reflection I would set up my UI controls and slots a lot sooner to reduce code alterations and help with understanding parameter changes. Going forward, I would focus on structuring my code in a more organized way and applying closer to object-oriented principles like those in SOLID. This would help improve maintainability and make future changes easier to implement.
 
 
-##### Future imporvments to the simulation 
+##### Future improvements to the simulation 
 
-1. Improve self - collision detection
+1. Improve self-collision detection
 2. Add lift or turbulence effects to wind
-3. Add a grabber for the user in real time move the cloth
+3. Add a grabber so the user can move the cloth in real-time
 4. Correctly implement the Torus and other object collisions
 
 
@@ -210,7 +210,7 @@ As my first C++, OpenGL and Qt project there are many aspects I am very happy wi
 
 - [ParticleSOA by Jon Macey](https://github.com/NCCA/labcode-jmacey-2/tree/main/ParticleSOA)
 - [NGL Graphics Library](http://nccastaff.bournemouth.ac.uk/jmacey/GraphicsLib/index.html)
-- [PBR shaders used VAOPrimatives by Jon Macey](https://github.com/NCCA/VAOPrimitives/tree/main/shaders)
+- [PBR shaders used VAOPrimitives by Jon Macey](https://github.com/NCCA/VAOPrimitives/tree/main/shaders)
 - [closestPointOnTriangle() by Microsoft Copilot](https://copilot.microsoft.com/)
  
 
