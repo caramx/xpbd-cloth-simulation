@@ -7,7 +7,7 @@ This project demonstrates a cloth simulation with real-time features of wind adj
 
 ---
 ## Research
-In my research for constructing a cloth simulation, the most valuable were the findings of Matthias Müller examining Extended Position-Based Dynamics (XPBD) and self-collision methods. These make up my mathematical base and were therefore influential in my code design and structure. Müller highlighted drawbacks of Force, Impulse and Positon Based Dynamics and presented XPBD as a more successful method with the implementation of compliance and scaling by the timestep. 
+When researching how to build a cloth simulation, I found Matthias Müller's work on XPBD and self-collision the most valuable. It forms the mathematical basis of my code and shaped its design. Müller highlights the drawbacks of Force, Impulse and Position-Based Dynamics, and presents XPBD as a more successful method with the implementation of compliance and scaling by the timestep. 
 
 > References [Müller on Cloth Self-Collisions](https://matthias-research.github.io/pages/tenMinutePhysics/15-selfCollision.pdf)   &    [Müller on XPBD](https://matthias-research.github.io/pages/tenMinutePhysics/09-xpbd.pdf)
 > 
@@ -19,13 +19,13 @@ Matthew Fisher presents closely related research, including the idea of applying
 
 ![Screenshot from 2025-05-20 22-39-54](https://github.com/user-attachments/assets/661ba7b0-4cdf-4f84-91ca-86db0f7ce29d)
 
-David Baraff and Andrew Witkin propose a cloth–cloth collision separation solution by applying repulsive forces to the vertices of cloth areas that are too close together. Matthias Müller and Matthew Fisher, however, advocate for directly moving particles in opposition to the collision, resolving constraints in position space rather than using velocities, accelerations, or forces.
+David Baraff and Andrew Witkin propose a cloth–cloth collision separation solution by applying repulsive forces to the vertices of cloth areas that are too close together. Matthias Müller and Matthew Fisher, however, advocate for directly moving particles apart in a collision, resolving constraints in position space rather than using velocities, accelerations, or forces.
 
 > Reference [D.Baraff and A. Witkin on Cloth Self-Collision](http://www.cs.cmu.edu/~baraff/papers/sig98.pdf)
 
-Another solution involves collision prediction and velocity-based correction. This approach revolves around a "time jump", of predicting future collisions and then adjusting magnitudes and velocities in advance to prevent them. However, this method is noted as being very time-consuming.
+Another solution involves collision prediction and velocity-based correction. This approach revolves around a "time jump", of predicting future collisions and then adjusting velocities in advance to prevent them. However, this method is noted as being very time-consuming.
 
-Carmen Cincotti also utilizes Müller’s XPBD framework but presents it with more descriptive, step-by-step explanations. For example, as shown in the photo below, he explains the use of the equation `d_coll = min(2r_p, d_rest)` to avoid a jerky simulation.
+Carmen Cincotti also uses Müller’s XPBD framework but presents it with more descriptive, step-by-step explanations. For example, as shown in the photo below, he explains the use of the equation `d_coll = min(2r_p, d_rest)` to avoid a jerky simulation.
 
 ![image](https://github.com/user-attachments/assets/8ae40c8b-cc44-40a7-9581-1bce57998287)
 
@@ -47,21 +47,21 @@ Furthermore, he provides pseudocode for the Verlet Integration of each particle 
 ---
 #### Design and Code Structure
 
-My Classes are:
+Classes:
 
-`Cloth:` Manages mesh initialisation, implements physics and handles collision 
+`Cloth:` Manages mesh initialisation, implements physics and handles collisions 
 
 `Constraints:` Builds constraints between vertices and solves constraints at runtime
 
-`Hash:` Creates a spatial Hash to enable efficient neighbour searching 
+`Hash:` Creates a spatial hash to enable efficient neighbour searching 
 
 `MainWindow:` Manages the Qt GUI and connects UI elements to simulation and rendering functions
 
-`Torus:` Uses NGL's VAOPrimitives code, and generates the geometry for a 3D torus shape and uploads it to the GPU and returns triangle data
+`Torus:` Uses NGL's VAOPrimitives code to generate the torus geometry, uploads it to the GPU and returns triangles for collision.
 
-`NGLScene:` Acts as the primary OpenGL rendering and simulation handler for a cloth simulation application with PBR (Physically-Based Rendering) lighting
+`NGLScene:` Handles OpenGL rendering and drives the simulation, with physically based rendering (PBR) lighting.
 
-`NGLSceneMouseControls:`This code handles mouse interaction for the NGLScene class, enabling user-driven camera control
+`NGLSceneMouseControls:` Handles mouse interaction for NGLScene, enabling camera control.
 
 ---
 #### Key formula 
