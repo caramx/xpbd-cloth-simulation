@@ -181,16 +181,17 @@ My code reached its most significant evolution with the addition of Qt buttons, 
 
 The videos below demonstrate my cloth simulation and UI.
 
-[Cloth on Sphere - Wind Demonstration](https://github.com/user-attachments/assets/840366f0-7e12-46a2-b687-1eeee6b83226)
+[Start simulation on sphere examples.webm](https://github.com/user-attachments/assets/77d52b86-e706-429b-ae2b-093428ebed27)
 
-[Hanging Cloth - Parameter change examples](https://github.com/user-attachments/assets/282989d6-870b-4db7-94ed-c716cf0c1828)
+[Hanging Cloth - Parameter change examples.webm](https://github.com/user-attachments/assets/0e438f17-ce44-4c87-976d-b4baad206708)
 
-[Start simulation on sphere examples](https://github.com/user-attachments/assets/f3618d8a-7683-45e0-8cc7-082bf9e60893)
+[Cloth on Sphere - Wind Demonstration.webm](https://github.com/user-attachments/assets/d1ad3cef-ac6e-45f2-b748-3489c34bedfe)
 
 ---
 ##### Reflection 
 
 As my first C++, OpenGL and Qt project there are many aspects I am very happy with. Especially visually, the real-time implementation and toggling on and off wind, its direction, strength, and hanging of the cloth is satisfying to view. However, there are a few things I'd improve in my workflow and also in my outcome. The addition of Qt UI window to my code massively altered my workflow and also code design. Being able to see parameter value impact in real time sped up error handling. In the example above of discovering my cloth-cloth collisions was being limited by my small cloth thickness value, being able to add this button and see what value was suitable was very helpful. Therefore, in reflection I would set up my UI controls and slots a lot sooner to reduce code alterations and help with understanding parameter changes. Going forward, I would focus on structuring my code in a more organized way and applying closer to object-oriented principles like those in SOLID. This would help improve maintainability and make future changes easier to implement.
+
 
 
 ##### Future improvements to the simulation 
