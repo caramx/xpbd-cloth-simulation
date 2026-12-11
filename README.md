@@ -181,7 +181,6 @@ My code reached its most significant evolution with the addition of Qt buttons, 
 
 The videos below demonstrate my cloth simulation and UI.
 
-
 [Cloth on Sphere - Wind Demonstration](https://github.com/user-attachments/assets/840366f0-7e12-46a2-b687-1eeee6b83226)
 
 [Hanging Cloth - Parameter change examples](https://github.com/user-attachments/assets/282989d6-870b-4db7-94ed-c716cf0c1828)
