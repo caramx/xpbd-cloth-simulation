@@ -134,12 +134,12 @@ Key concept consist of generating a wind force and projecting it onto the direct
 ![Screenshot from 2025-05-21 01-57-59](https://github.com/user-attachments/assets/ac228841-8bb3-4df7-b37f-931ed476d5dd)
 
 ---
-##### Problems
+#### Problems
 
 - Curling sides of cloth as demonstrated below. The error resulted from incorrect indexing of arrays.
 ![Screenshot from 2025-05-20 14-27-44](https://github.com/user-attachments/assets/3f3d8982-138a-4dbf-abdc-52b3ddd4e0e2)
 
-- Cloth self-collisions
+- Cloth self-collisions 
 As explained previously, a low cloth thickness caused frequent self-collisions. Increasing the thickness helped reduce these issues, but did not completely eliminate occasional "flickers" in the mesh. Furthermore, the increased thickness negatively impacted the frame rate. This remains an area for further improvement.
 
 - Torus Collisions
