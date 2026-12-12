@@ -1,6 +1,8 @@
 
 ## XPBD Cloth Simulation in C++
 
+https://github.com/user-attachments/assets/6120bca6-8279-424a-afc9-ed52b7b97714
+
 ### Introduction
 
 This project demonstrates a cloth simulation with real-time features of wind adjustment, object and hanging status. It uses Extended Position-Based Dynamics, Spatial Hashing, Substepping, and concept of applying maximal velocity as its core concepts.
