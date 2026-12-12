@@ -17,7 +17,7 @@ Matthew Fisher presents closely related research, including the idea of applying
 
 > Reference [Matthew Fisher on Cloth Collisions]( https://graphics.stanford.edu/~mdfisher/cloth.html)
 
-##### Thickness Problem
+#### Thickness Problem
 
 ![Screenshot from 2025-05-20 22-30-43](https://github.com/user-attachments/assets/0edd22bd-e740-4ddc-93b2-144e1abed5e4)
 
