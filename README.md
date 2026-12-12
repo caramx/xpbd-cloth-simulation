@@ -136,13 +136,16 @@ Key concept consist of generating a wind force and projecting it onto the direct
 ---
 #### Problems
 
+
 - Curling sides of cloth as demonstrated below. The error resulted from incorrect indexing of arrays.
 ![Screenshot from 2025-05-20 14-27-44](https://github.com/user-attachments/assets/3f3d8982-138a-4dbf-abdc-52b3ddd4e0e2)
 
-- Cloth self-collisions 
+- Cloth self-collisions
+- 
 As explained previously, a low cloth thickness caused frequent self-collisions. Increasing the thickness helped reduce these issues, but did not completely eliminate occasional "flickers" in the mesh. Furthermore, the increased thickness negatively impacted the frame rate. This remains an area for further improvement.
 
 - Torus Collisions
+- 
 I replicated the NGL::VAOPrimitives function to create the Torus VAO, adapting it to also store the torus's triangle geometry on the CPU side in m_torusTriangles, which I use for collision detection.
 
 Initially, I attempted per-triangle collision detection, but it was too slow. To improve performance, I reused my existing infrastructure by creating a new spatial hash instance to hold collision data for the torus. While some interaction occurred, the cloth appeared to stick and bulge in random places on the torus. None of the solutions I experimented with were fully successful. I therefore have removed this from the runtime for now.
