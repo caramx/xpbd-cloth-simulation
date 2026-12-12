@@ -17,6 +17,7 @@ Matthew Fisher presents closely related research, including the idea of applying
 
 > Reference [Matthew Fisher on Cloth Collisions]( https://graphics.stanford.edu/~mdfisher/cloth.html)
 
+---
 #### Thickness Problem
 
 ![Screenshot from 2025-05-20 22-30-43](https://github.com/user-attachments/assets/0edd22bd-e740-4ddc-93b2-144e1abed5e4)
@@ -67,8 +68,6 @@ Classes:
 
 `NGLSceneMouseControls:` Handles mouse interaction for NGLScene, enabling camera control.
 
-
-
 ---
 #### Key concepts of XPBD
 
@@ -91,6 +90,7 @@ w represents inverse mass
 - A Gauss–Seidel solver rather than Jacobi, meaning my constraints are solved sequentially and iteratively. So my code immediately applies the  correction scalar to particle positions before moving to the next constraint.
 
 - Velocities are updated after constraints adjust positions
+  
 ---
 #### Spatial Hashing
 
@@ -168,6 +168,7 @@ Initially, I attempted per-triangle collision detection, but it was too slow. To
     }
     createVAO(_name, data, GL_TRIANGLES);
     return m_torusTriangles;`
+    
 ---
 #### Code evolution
 
@@ -195,14 +196,12 @@ The videos below demonstrate my cloth simulation and UI.
 
 [Start_simulation_examples.webm](https://github.com/user-attachments/assets/6f800b36-6584-4997-8252-e37bbb6cac6b)
 
-
 ---
 #### Reflection 
 
 As my first C++, OpenGL and Qt project there are many aspects I am very happy with. Especially visually, the real-time implementation and toggling on and off wind, its direction, strength, and hanging of the cloth is satisfying to view. However, there are a few things I'd improve in my workflow and also in my outcome. The addition of Qt UI window to my code massively altered my workflow and also code design. Being able to see parameter value impact in real time sped up error handling. In the example above of discovering my cloth-cloth collisions was being limited by my small cloth thickness value, being able to add this button and see what value was suitable was very helpful. Therefore, in reflection I would set up my UI controls and slots a lot sooner to reduce code alterations and help with understanding parameter changes. Going forward, I would focus on structuring my code in a more organized way and applying closer to object-oriented principles like those in SOLID. This would help improve maintainability and make future changes easier to implement.
 
-
-
+---
 #### Future improvements to the simulation 
 
 1. Improve self-collision detection
@@ -210,7 +209,7 @@ As my first C++, OpenGL and Qt project there are many aspects I am very happy wi
 3. Add a grabber so the user can move the cloth in real-time
 4. Correctly implement the Torus and other object collisions
 
-
+---
 #### CODE REFERENCES 
 
 - My code was remodelled from the base code of Jon Macey's 'ParticleSOA', and keeps the code for mouse and keyboard controls and lighting set up.
