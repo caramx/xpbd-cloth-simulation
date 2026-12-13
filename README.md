@@ -1,11 +1,8 @@
 
 
-
-
-
 ## XPBD Cloth Simulation in C++
 
-https://github.com/user-attachments/assets/f981a579-e1f5-421d-a4ea-23e2233363c8
+https://github.com/user-attachments/assets/6700d189-b100-4183-8f97-5f40f53536a4
 
 ---
 ### Introduction
