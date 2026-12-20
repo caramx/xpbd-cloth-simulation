@@ -9,7 +9,7 @@ https://github.com/user-attachments/assets/48848698-11cc-4e5d-bb18-1d68aaeecdd6
 ---
 ### Introduction
 
-This project demonstrates a cloth simulation with real-time features of wind adjustment, object and hanging status. It uses Extended Position-Based Dynamics, Spatial Hashing, Substepping, and concept of applying maximal velocity as its core concepts.
+A real-time cloth simulator built on Extended Position-Based Dynamics (XPBD), with interactive controls for wind, collision objects and pinning. It uses spatial hashing for fast self-collision detection, substepping for stability, and velocity clamping to keep the simulation from exploding at high speeds.
 
 ---
 ### Research
